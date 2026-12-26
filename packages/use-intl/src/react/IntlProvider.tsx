@@ -1,12 +1,8 @@
 import {type ReactNode, useContext, useMemo} from 'react';
-import type IntlConfig from '../core/IntlConfig.js';
-import {
-  type Formatters,
-  createCache,
-  createIntlFormatters
-} from '../core/formatters.js';
-import initializeConfig from '../core/initializeConfig.js';
-import IntlContext from './IntlContext.js';
+import {createCache, createIntlFormatters, type Formatters} from '../core/formatters.ts';
+import initializeConfig from '../core/initializeConfig.ts';
+import type IntlConfig from '../core/IntlConfig.ts';
+import IntlContext from './IntlContext.ts';
 
 type Props = IntlConfig & {
   children: ReactNode;
@@ -28,7 +24,7 @@ export default function IntlProvider({
   // long-running apps with a persistent `IntlProvider` at the root,
   // this can reduce the memory footprint (e.g. in React Native).
   const cache = useMemo(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     locale;
     return prevContext?.cache || createCache();
   }, [locale, prevContext?.cache]);
@@ -50,8 +46,7 @@ export default function IntlProvider({
       ...initializeConfig({
         locale, // (required by provider)
         formats: formats === undefined ? prevContext?.formats : formats,
-        getMessageFallback:
-          getMessageFallback || prevContext?.getMessageFallback,
+        getMessageFallback: getMessageFallback || prevContext?.getMessageFallback,
         messages: messages === undefined ? prevContext?.messages : messages,
         now: now || prevContext?.now,
         onError: onError || prevContext?.onError,

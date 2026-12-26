@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
-import {it} from 'vitest';
-import {NextIntlClientProvider, useTimeZone} from './index.js';
+import {it} from 'vite-plus/test';
+import {NextIntlClientProvider, useTimeZone} from './index.ts';
 
 function Component() {
   const timeZone = useTimeZone();

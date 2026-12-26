@@ -163,8 +163,13 @@ export default withNextra({
     },
     {
       source: '/docs/localization-management',
-      destination: '/docs/workflows/localization-management',
-      permanent: true
+      destination: '/docs/workflows',
+      permanent: false
+    },
+    {
+      source: '/docs/workflows/localization-management',
+      destination: '/docs/workflows',
+      permanent: false
     },
     {
       source: '/docs/environments/sitemap',
@@ -178,8 +183,7 @@ export default withNextra({
     },
     {
       source: '/docs/environments/mdx',
-      destination:
-        'https://learn.next-intl.dev/chapters/07-content/06-markdown',
+      destination: 'https://learn.next-intl.dev/chapters/07-content/06-markdown',
       permanent: true
     },
     {
@@ -189,8 +193,7 @@ export default withNextra({
     },
     {
       source: '/docs/workflows/linting',
-      destination:
-        'https://learn.next-intl.dev/chapters/03-translations/07-literals',
+      destination: 'https://learn.next-intl.dev/chapters/03-translations/07-literals',
       permanent: true
     },
     {

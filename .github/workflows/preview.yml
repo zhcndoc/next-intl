@@ -21,10 +21,9 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22.x
+          node-version-file: package.json
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build-packages
-      # The SWC plugin needs a Rust build, so previews depend on its npm version.
       # pkg.pr.new authenticates the run through its GitHub App, not npm.
-      - run: pnpm exec pkg-pr-new publish --pnpm --no-template './packages/*' '!./packages/swc-plugin-extractor' # zizmor: ignore[use-trusted-publishing]
+      - run: pnpm exec pkg-pr-new publish --pnpm --no-template './packages/*' # zizmor: ignore[use-trusted-publishing]

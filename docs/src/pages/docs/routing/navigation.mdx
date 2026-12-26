@@ -20,8 +20,7 @@ import {CourseVideoBanner} from '@/components/CourseBanner';
 import {createNavigation} from 'next-intl/navigation';
 import {routing} from './routing';
 
-export const {Link, redirect, usePathname, useRouter, getPathname} =
-  createNavigation(routing);
+export const {Link, redirect, usePathname, useRouter, getPathname} = createNavigation(routing);
 ```
 
 该函数通常在像 [`src/i18n/navigation.ts`](/docs/routing/setup#i18n-navigation) 这样的集中模块中调用，以方便组件中访问导航 API。
@@ -34,10 +33,10 @@ export const {Link, redirect, usePathname, useRouter, getPathname} =
 ```tsx filename="navigation.ts"
 import {createNavigation} from 'next-intl/navigation';
 
-export const {Link, redirect, usePathname, useRouter, getPathname} =
-  createNavigation({
-    // ... 可能有其他路由配置，但不包含 `locales` ...
-  });
+export const {Link, redirect, usePathname, useRouter, getPathname} = createNavigation({
+  // ... potentially other routing
+  // config, but no `locales` ...
+});
 ```
 
 不过请注意，middleware 中的 `locales` 参数仍是必需的。如果你需要在运行时获取可用语言，可以为 middleware [动态按请求提供路由配置](/docs/routing/middleware#composing-other-middlewares)。
@@ -95,10 +94,7 @@ import {useSelectedLayoutSegment} from 'next/navigation';
 import {ComponentProps} from 'react';
 import {Link} from '@/i18n/navigation';
 
-export default function NavigationLink({
-  href,
-  ...rest
-}: ComponentProps<typeof Link>) {
+export default function NavigationLink({href, ...rest}: ComponentProps<typeof Link>) {
   const selectedLayoutSegment = useSelectedLayoutSegment();
   const pathname = selectedLayoutSegment ? `/${selectedLayoutSegment}` : '/';
   const isActive = pathname === href;
@@ -204,16 +200,20 @@ import {useRouter} from '@/i18n/navigation';
 
 const router = useRouter();
 
-// 当用户在 `/en` 时，router 会跳转到 `/en/about`
+// When the user is on `/en`, the router will navigate to `/en/about`
 router.push('/about');
 
-// 也可以通过 `query` 添加搜索参数
+// Search params can be added via `query` (as an object or string)
 router.push({
   pathname: '/users',
   query: {sortBy: 'name'}
 });
+router.push({
+  pathname: '/users',
+  query: 'sortBy=name'
+});
 
-// 你可以通过 `locale` 覆盖语言切换到其他语言
+// You can override the `locale` to switch to another language
 router.replace('/about', {locale: 'de'});
 ```
 

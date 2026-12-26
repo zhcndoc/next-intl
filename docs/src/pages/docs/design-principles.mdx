@@ -1,5 +1,3 @@
-import PartnerContentLink from '@/components/PartnerContentLink';
-
 # 设计原则
 
 本页深入介绍了 `next-intl` 所基于的设计原则。
@@ -35,8 +33,6 @@ import PartnerContentLink from '@/components/PartnerContentLink';
 
 `next-intl` 采取全面的国际化方法，推动你遵循处理语言和国家特定习俗的最佳实践，从而让你更专注于打造应用的核心独特之处。
 
-→ [计划中的改进](https://github.com/amannn/next-intl/labels/area%3A%20routing)
-
 ## 易用性
 
 本库大胆宣称，当你实现国际化时，应用代码反而会变得更简单而非复杂。
@@ -45,21 +41,17 @@ import PartnerContentLink from '@/components/PartnerContentLink';
 
 一旦完成国际化设置，添加新语言在最简单的情况下，仅需添加包含翻译的 JSON 文件——其他由 `next-intl` 自动处理。
 
-→ [计划中的改进](https://github.com/amannn/next-intl/labels/area%3A%20ergonomics)
-
 ## 基于标准
 
 随着[ECMAScript 国际化 API](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl) 的引入，近年来 JavaScript 在日期、时间、数字、列表和复数格式化方面变得非常强大。`next-intl` 构建于此 API 之上，提供符合开发习惯的接口，同时结合应用的具体配置需求。
 
 在文本格式化方面，`next-intl` 基于[Unicode 国际组件（ICU）](https://unicode-org.github.io/icu/userguide/format_parse/)——ICU 是一个成熟且广泛使用的国际化标准，得到许多编程语言和框架支持。`next-intl` 使用 ICU 消息语法定义文本标签，能简明且易读地表达复杂格式需求，比如变量插值和复数规则，且对译者等非开发者友好。
 
-基于标准，`next-intl` 确保你的国际化代码具备未来兼容性，并令已有国际化经验的开发者感到熟悉。此外，依赖标准也保证了 `next-intl` 可很好地与诸如 <PartnerContentLink href="https://crowdin.com/">Crowdin</PartnerContentLink> 等翻译管理系统集成。
+基于标准，`next-intl` 确保你的国际化代码具备未来兼容性，并令已有国际化经验的开发者感到熟悉。此外，依赖标准也保证了 `next-intl` 可以很好地与翻译管理系统集成。
 
 `next-intl` 使用[嵌套式结构](/docs/usage/translations#structuring-messages)来组织消息，允许以无冗余的方式表达消息层级。通过仅支持单一结构，我们能提供基于此假设的高级功能，如[消息的类型安全](/docs/workflows/typescript#messages)。若你使用不同结构风格，可考虑迁移到嵌套式结构（详见[消息结构文档](/docs/usage/translations#structuring-messages)中的“我可以用其他结构风格吗？”部分）。
 
 随着标准的变化，`next-intl` 也会跟进 ECMAScript 标准的最新发展（例如 [`Temporal`](https://tc39.es/proposal-temporal/docs/) 和 [`Intl.MessageFormat`](https://github.com/tc39/proposal-intl-messageformat)）。
-
-→ [计划中的改进](https://github.com/amannn/next-intl/labels/area%3A%20standards)
 
 ## 兼容性
 
@@ -69,7 +61,7 @@ import PartnerContentLink from '@/components/PartnerContentLink';
 
 **翻译管理系统（TMS）**
 
-通常用于管理翻译和[与译者协作](/docs/workflows/localization-management)。如 <PartnerContentLink href="https://crowdin.com/">Crowdin</PartnerContentLink> 提供丰富功能，支持译者在基于网页的界面处理翻译，并以多种机制同步翻译与应用。
+这些系统通常用于管理翻译和与译者协作。它们提供丰富的功能，让译者在网页界面中处理翻译，并提供多种机制将翻译同步到你的应用中。
 
 `next-intl` 与此类服务集成良好，因它使用广泛支持的 ICU 消息语法定义文本标签。推荐将消息存储为按语言划分的 JSON 文件，这是一种流行格式，便于导入进 TMS。虽然推荐至少将默认语言的消息本地保存（例如支持[类型安全消息](/docs/workflows/typescript#messages)），但你也可以动态加载消息，比如从 TMS 提供的 CDN。
 
@@ -87,8 +79,6 @@ CMS 通常支持多语言内容定义，通过 REST API 获取内容。利用 `n
 
 Next.js 拥有丰富的生态库，可与 `next-intl` 配合使用，比如处理认证。通过提供[常见集成](/docs/routing/middleware#composing-other-middlewares)的文档和示例，`next-intl` 确保你在与其他库集成时体验顺畅无阻。
 
-→ [计划中的改进](https://github.com/amannn/next-intl/labels/area%3A%20integrations)
-
 ## 性能优化
 
 `next-intl` 从设计之初就面向高流量网站，旨在提供快速且可靠的用户体验，并在复杂电商页面中已证明其卓越的核心网络性能指标（Core Web Vitals）。
@@ -99,8 +89,6 @@ To achieve this, `next-intl` primarily relies on these techniques currently:
 2. **消息拆分**：按语言划分消息，且可按服务器、客户端及组件拆分，减少传给客户端的消息体积。对支持多语言且消息量大的应用尤为关键。
 3. **缓存**：消息解析以及 [`Intl`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl) 构造器实例化均在应用中缓存，降低计算量。
 4. **捷径**：比缓存重复工作结果更好的是避免重复计算（例如，检测不需解析的纯文本消息）。
-
-→ [计划中的改进](https://github.com/amannn/next-intl/labels/area%3A%20performance)
 
 ## 专为 Next.js 设计
 

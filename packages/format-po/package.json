@@ -1,0 +1,45 @@
+{
+  "name": "@eloqnt/format-po",
+  "version": "0.1.3",
+  "description": "Gettext-style PO support for eloqnt",
+  "homepage": "https://cli.eloqnt.dev/docs/formats/po",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amannn/next-intl.git",
+    "directory": "packages/format-po"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "prepublishOnly": "turbo build"
+  },
+  "dependencies": {
+    "@eloqnt/config": "workspace:^",
+    "@eloqnt/po-parser": "workspace:^"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tools": "workspace:^",
+    "vite-plus": "catalog:"
+  }
+}

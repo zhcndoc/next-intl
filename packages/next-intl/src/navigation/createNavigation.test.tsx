@@ -1,16 +1,18 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
 import {
-  RedirectType,
   permanentRedirect as nextPermanentRedirect,
-  redirect as nextRedirect
+  redirect as nextRedirect,
+  RedirectType
 } from 'next/navigation.js';
 import {renderToString} from 'react-dom/server';
 import {type Locale, useLocale} from 'use-intl';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {type DomainsConfig, type Pathnames, defineRouting} from '../routing.js';
-import createNavigationClient from './react-client/createNavigation.js';
-import createNavigationServer from './react-server/createNavigation.js';
-import getServerLocale from './react-server/getServerLocale.js';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {defineRouting, type DomainsConfig, type Pathnames} from '../routing.ts';
+import createNavigationClient from './react-client/createNavigation.ts';
+import createNavigationServer from './react-server/createNavigation.ts';
+import getServerLocale from './react-server/getServerLocale.ts';
 
 vi.mock('react');
 vi.mock('next/navigation.js', async () => ({
@@ -36,15 +38,8 @@ function mockCurrentLocale(locale: Locale) {
   vi.mocked(useLocale).mockImplementation(() => locale);
 }
 
-function mockLocation(location: Partial<typeof window.location>) {
-  delete (global.window as any).location;
-  global.window = Object.create(window);
-  (global.window as any).location = location;
-}
-
 beforeEach(() => {
   mockCurrentLocale('en');
-  mockLocation({host: 'localhost:3000'});
 });
 
 const locales = ['en', 'de', 'ja'] as const;
@@ -83,6 +78,34 @@ const pathnames = {
   '/catch-all/[[...parts]]': '/catch-all/[[...parts]]'
 } satisfies Pathnames<typeof locales>;
 
+// 30 sections, more than the 25 pathnames TypeScript compares one at a time
+const letters = ['a', 'b', 'c', 'd', 'e'] as const;
+const digits = [1, 2, 3, 4, 5, 6] as const;
+const sections = letters.flatMap((letter) => digits.map((digit) => `${letter}${digit}` as const));
+type Section = (typeof sections)[number];
+type OrgPathname = `/[orgSlug]/${Section}`;
+type OrgLastPathname = `/${Section}/[orgSlug]`;
+type StaticPathname = `/static/${Section}`;
+type ItemPathname = `/[orgSlug]/${Section}/[itemId]`;
+type DocsPathname = `/docs/${Section}/[...parts]`;
+type ArchivePathname = `/archive/${Section}/[[...parts]]`;
+
+function getSectionPathnames<Pathname extends string>(getPathname: (section: Section) => Pathname) {
+  return Object.fromEntries(
+    sections.map((section) => [getPathname(section), getPathname(section)])
+  ) as Record<Pathname, Pathname>;
+}
+
+const manyPathnames = {
+  ...pathnames,
+  ...getSectionPathnames((section): OrgPathname => `/[orgSlug]/${section}`),
+  ...getSectionPathnames((section): OrgLastPathname => `/${section}/[orgSlug]`),
+  ...getSectionPathnames((section): StaticPathname => `/static/${section}`),
+  ...getSectionPathnames((section): ItemPathname => `/[orgSlug]/${section}/[itemId]`),
+  ...getSectionPathnames((section): DocsPathname => `/docs/${section}/[...parts]`),
+  ...getSectionPathnames((section): ArchivePathname => `/archive/${section}/[[...parts]]`)
+} satisfies Pathnames<typeof locales>;
+
 function runInRender(cb: () => void) {
   function Component() {
     cb();
@@ -110,7 +133,7 @@ describe.each([
 
     describe('createNavigation', () => {
       it('ensures `defaultLocale` is in `locales`', () => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () =>
           createNavigation({
             locales,
@@ -141,9 +164,7 @@ describe.each([
       });
 
       it('accepts search params and hashes as part of the pathname', () => {
-        const markup = renderToString(
-          <Link href="/about?foo=bar#top">About</Link>
-        );
+        const markup = renderToString(<Link href="/about?foo=bar#top">About</Link>);
         expect(markup).toContain('href="/en/about?foo=bar#top"');
       });
 
@@ -175,9 +196,9 @@ describe.each([
             About
           </Link>
         );
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('//www.test.de/about?foo=bar');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe(
+          '//www.test.de/about?foo=bar'
+        );
       });
 
       it('handles params', () => {
@@ -186,9 +207,9 @@ describe.each([
             About
           </Link>
         );
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/de/news/launch-party-3');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe(
+          '/de/news/launch-party-3'
+        );
       });
 
       it('handles relative links correctly', () => {
@@ -197,9 +218,7 @@ describe.each([
       });
 
       it('handles external links correctly', () => {
-        const markup = renderToString(
-          <Link href="https://example.com/test">Test</Link>
-        );
+        const markup = renderToString(<Link href="https://example.com/test">Test</Link>);
         expect(markup).toContain('href="https://example.com/test"');
       });
 
@@ -264,7 +283,7 @@ describe.each([
       });
 
       it('does not accept `query` on the root', () => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () =>
           getPathname({
             href: '/about',
@@ -275,7 +294,7 @@ describe.each([
       });
 
       it('does not accept `params` on href', () => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () =>
           getPathname({
             href: {
@@ -297,7 +316,7 @@ describe.each([
         // works in either environment.
 
         // @ts-expect-error -- Missing locale
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () => getPathname({href: '/about'});
       });
 
@@ -308,9 +327,9 @@ describe.each([
 
       it('handles external pathnames', () => {
         // Not really useful, but we silently support this
-        expect(
-          getPathname({locale: 'en', href: 'https://example.com/about'})
-        ).toBe('https://example.com/about');
+        expect(getPathname({locale: 'en', href: 'https://example.com/about'})).toBe(
+          'https://example.com/about'
+        );
       });
 
       it('does not allow to pass a domain', () => {
@@ -349,13 +368,8 @@ describe.each([
       });
 
       it('forwards a redirect type', () => {
-        runInRender(() =>
-          redirectFn({href: '/', locale: 'en'}, RedirectType.push)
-        );
-        expect(nextRedirectFn).toHaveBeenLastCalledWith(
-          '/en',
-          RedirectType.push
-        );
+        runInRender(() => redirectFn({href: '/', locale: 'en'}, RedirectType.push));
+        expect(nextRedirectFn).toHaveBeenLastCalledWith('/en', RedirectType.push);
       });
 
       it('can redirect to a different locale', () => {
@@ -509,12 +523,10 @@ describe.each([
       });
 
       it('renders an object href', () => {
-        render(
-          <Link href={{pathname: '/about', query: {foo: 'bar'}}}>About</Link>
+        render(<Link href={{pathname: '/about', query: {foo: 'bar'}}}>About</Link>);
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe(
+          '/en/about?foo=bar'
         );
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/en/about?foo=bar');
       });
 
       it('handles params', () => {
@@ -532,9 +544,9 @@ describe.each([
             About
           </Link>
         );
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/de/neuigkeiten/launch-party-3');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe(
+          '/de/neuigkeiten/launch-party-3'
+        );
       });
 
       it('handles UTF-8 encoded pathnames', () => {
@@ -695,9 +707,7 @@ describe.each([
             locale: 'en'
           })
         );
-        expect(nextRedirectFn).toHaveBeenLastCalledWith(
-          '/en/news/launch-party-3?foo=bar'
-        );
+        expect(nextRedirectFn).toHaveBeenLastCalledWith('/en/news/launch-party-3?foo=bar');
       });
 
       it('cannot be called with an arbitrary pathname', () => {
@@ -708,13 +718,8 @@ describe.each([
       });
 
       it('forwards a redirect type', () => {
-        runInRender(() =>
-          redirectFn({href: '/', locale: 'en'}, RedirectType.push)
-        );
-        expect(nextRedirectFn).toHaveBeenLastCalledWith(
-          '/en',
-          RedirectType.push
-        );
+        runInRender(() => redirectFn({href: '/', locale: 'en'}, RedirectType.push));
+        expect(nextRedirectFn).toHaveBeenLastCalledWith('/en', RedirectType.push);
       });
 
       it('can handle relative pathnames', () => {
@@ -746,6 +751,175 @@ describe.each([
     });
   });
 
+  // TypeScript gives up on comparing an object whose `pathname` is a union of
+  // more than 25 members against one union member per pathname (see #726)
+  describe('with more than 25 `pathnames`', () => {
+    const {Link, getPathname, permanentRedirect, redirect} = createNavigation({
+      locales,
+      defaultLocale,
+      pathnames: manyPathnames
+    });
+
+    describe('Link', () => {
+      it('accepts a union of pathnames that share their params', () => {
+        function NavLink({pathname}: {pathname: OrgPathname}) {
+          return <Link href={{pathname, params: {orgSlug: 'acme'}}}>Org</Link>;
+        }
+        render(<NavLink pathname="/[orgSlug]/e6" />);
+        expect(screen.getByRole('link', {name: 'Org'}).getAttribute('href')).toBe('/en/acme/e6');
+      });
+
+      it('accepts a union of pathnames without params', () => {
+        function NavLink({pathname}: {pathname: StaticPathname}) {
+          return (
+            <>
+              <Link href={pathname}>String</Link>
+              <Link href={{pathname, query: {foo: 'bar'}}}>Object</Link>
+            </>
+          );
+        }
+        render(<NavLink pathname="/static/e6" />);
+        expect(screen.getByRole('link', {name: 'String'}).getAttribute('href')).toBe(
+          '/en/static/e6'
+        );
+        expect(screen.getByRole('link', {name: 'Object'}).getAttribute('href')).toBe(
+          '/en/static/e6?foo=bar'
+        );
+      });
+
+      it('restricts invalid usage', () => {
+        const pathname = '/[orgSlug]/a1' as OrgPathname;
+        // @ts-expect-error -- Missing params
+        <Link href={{pathname}} />;
+        // @ts-expect-error -- Unknown param
+        <Link href={{pathname, params: {slug: 'acme'}}} />;
+        // @ts-expect-error -- Params for pathnames without params
+        <Link href={{pathname: '/static/a1' as StaticPathname, params: {orgSlug: 'acme'}}} />;
+      });
+
+      // These unions are small enough for TypeScript to check each pathname,
+      // therefore an error is caused by the params, not by the limit
+      it('checks a few pathnames that take different params against each pathname', () => {
+        const pathname = '/[orgSlug]/a1' as '/[orgSlug]/a1' | '/news/[articleSlug]-[articleId]';
+        // Inline object literals are checked for excess params per pathname
+        const params = {orgSlug: 'acme', articleSlug: 'launch', articleId: 3};
+        <Link href={{pathname, params}} />;
+        // @ts-expect-error -- Missing params for `/news/[articleSlug]-[articleId]`
+        <Link href={{pathname, params: {orgSlug: 'acme'}}} />;
+        // @ts-expect-error -- Missing params for `/[orgSlug]/a1`
+        <Link href={{pathname, params: {articleSlug: 'launch', articleId: 3}}} />;
+        // @ts-expect-error -- Pathnames with and without params
+        <Link href={{pathname: '/static/a1' as '/static/a1' | '/[orgSlug]/a1'}} />;
+      });
+
+      it('checks a few pathnames that share their params', () => {
+        const pathname = '/[orgSlug]/a1' as '/[orgSlug]/a1' | '/[orgSlug]/a2';
+        <Link href={{pathname, params: {orgSlug: 'acme'}}} />;
+        // @ts-expect-error -- Missing params
+        <Link href={{pathname}} />;
+        // @ts-expect-error -- Unknown param
+        <Link href={{pathname, params: {slug: 'acme'}}} />;
+      });
+
+      it('accepts a union of pathnames that have the same param in different positions', () => {
+        function NavLink({pathname}: {pathname: OrgLastPathname | OrgPathname}) {
+          return <Link href={{pathname, params: {orgSlug: 'acme'}}}>Org</Link>;
+        }
+        const {rerender} = render(<NavLink pathname="/[orgSlug]/e6" />);
+        expect(screen.getByRole('link', {name: 'Org'}).getAttribute('href')).toBe('/en/acme/e6');
+        rerender(<NavLink pathname="/e6/[orgSlug]" />);
+        expect(screen.getByRole('link', {name: 'Org'}).getAttribute('href')).toBe('/en/e6/acme');
+
+        // @ts-expect-error -- Missing params
+        <Link href={{pathname: '/e6/[orgSlug]'}} />;
+        // @ts-expect-error -- Unknown param
+        <Link href={{pathname: '/e6/[orgSlug]', params: {slug: 'acme'}}} />;
+      });
+
+      it('distinguishes a pathname from a longer one with an additional param', () => {
+        <Link href={{pathname: '/[orgSlug]/a1', params: {orgSlug: 'acme'}}} />;
+        <Link href={{pathname: '/[orgSlug]/a1/[itemId]', params: {orgSlug: 'acme', itemId: 3}}} />;
+        // @ts-expect-error -- `itemId` is only known for the longer pathname
+        <Link href={{pathname: '/[orgSlug]/a1', params: {orgSlug: 'acme', itemId: 3}}} />;
+        // @ts-expect-error -- Missing `itemId`
+        <Link href={{pathname: '/[orgSlug]/a1/[itemId]', params: {orgSlug: 'acme'}}} />;
+
+        const pathname = '/[orgSlug]/a1' as '/[orgSlug]/a1' | '/[orgSlug]/a1/[itemId]';
+        // @ts-expect-error -- Missing `itemId` for the longer pathname
+        <Link href={{pathname, params: {orgSlug: 'acme'}}} />;
+      });
+    });
+
+    describe('getPathname', () => {
+      it('accepts a union of pathnames that share their params', () => {
+        const pathname = '/[orgSlug]/e6' as OrgPathname;
+        expect(getPathname({locale: 'de', href: {pathname, params: {orgSlug: 'acme'}}})).toBe(
+          '/de/acme/e6'
+        );
+      });
+
+      it('accepts unions of pathnames with multiple params, catch-all and optional catch-all params', () => {
+        const item = '/[orgSlug]/e6/[itemId]' as ItemPathname;
+        expect(
+          getPathname({locale: 'en', href: {pathname: item, params: {orgSlug: 'acme', itemId: 3}}})
+        ).toBe('/en/acme/e6/3');
+
+        const docs = '/docs/e6/[...parts]' as DocsPathname;
+        expect(
+          getPathname({locale: 'en', href: {pathname: docs, params: {parts: ['a', 'b']}}})
+        ).toBe('/en/docs/e6/a/b');
+
+        const archive = '/archive/e6/[[...parts]]' as ArchivePathname;
+        expect(getPathname({locale: 'en', href: archive})).toBe('/en/archive/e6');
+        expect(getPathname({locale: 'en', href: {pathname: archive}})).toBe('/en/archive/e6');
+        expect(getPathname({locale: 'en', href: {pathname: archive, params: {parts: ['a']}}})).toBe(
+          '/en/archive/e6/a'
+        );
+      });
+
+      it('restricts invalid params for unions of each kind', () => {
+        const item = '/[orgSlug]/a1/[itemId]' as ItemPathname;
+        const docs = '/docs/a1/[...parts]' as DocsPathname;
+        const archive = '/archive/a1/[[...parts]]' as ArchivePathname;
+        // oxlint-disable-next-line no-unused-expressions
+        () => {
+          // @ts-expect-error -- Missing `itemId`
+          getPathname({locale: 'en', href: {pathname: item, params: {orgSlug: 'acme'}}});
+          // @ts-expect-error -- Missing catch-all params
+          getPathname({locale: 'en', href: {pathname: docs}});
+          // @ts-expect-error -- Required catch-all can't be passed as a string
+          getPathname({locale: 'en', href: docs});
+          // @ts-expect-error -- Catch-all params need an array
+          getPathname({locale: 'en', href: {pathname: docs, params: {parts: 'a'}}});
+          // @ts-expect-error -- Optional catch-all params need an array
+          getPathname({locale: 'en', href: {pathname: archive, params: {parts: 'a'}}});
+        };
+      });
+
+      it('restricts invalid usage', () => {
+        const pathname = '/[orgSlug]/a1' as OrgPathname;
+        // oxlint-disable-next-line no-unused-expressions
+        () => {
+          // @ts-expect-error -- Missing params
+          getPathname({locale: 'en', href: {pathname}});
+          // @ts-expect-error -- Pathnames with params can't be passed as a string
+          getPathname({locale: 'en', href: pathname});
+        };
+      });
+    });
+
+    describe.each([
+      ['redirect', redirect, nextRedirect],
+      ['permanentRedirect', permanentRedirect, nextPermanentRedirect]
+    ])('%s', (_, redirectFn, nextRedirectFn) => {
+      it('accepts a union of pathnames that share their params', () => {
+        const pathname = '/[orgSlug]/e6' as OrgPathname;
+        runInRender(() => redirectFn({href: {pathname, params: {orgSlug: 'acme'}}, locale: 'en'}));
+        expect(nextRedirectFn).toHaveBeenLastCalledWith('/en/acme/e6');
+      });
+    });
+  });
+
   describe("localePrefix: 'as-needed'", () => {
     const {Link, getPathname, permanentRedirect, redirect} = createNavigation({
       locales,
@@ -755,9 +929,7 @@ describe.each([
 
     describe('createNavigation', () => {
       it('errors when no `defaultLocale` is set', () => {
-        expect(
-          () => void createNavigation({localePrefix: 'as-needed'})
-        ).toThrowError(
+        expect(() => void createNavigation({localePrefix: 'as-needed'})).toThrowError(
           "`localePrefix: 'as-needed' requires a `defaultLocale`."
         );
       });
@@ -795,12 +967,10 @@ describe.each([
       });
 
       it('renders an object href', () => {
-        render(
-          <Link href={{pathname: '/about', query: {foo: 'bar'}}}>About</Link>
+        render(<Link href={{pathname: '/about', query: {foo: 'bar'}}}>About</Link>);
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe(
+          '/about?foo=bar'
         );
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/about?foo=bar');
       });
 
       it('handles params', () => {
@@ -809,9 +979,9 @@ describe.each([
             About
           </Link>
         );
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/de/news/launch-party-3');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe(
+          '/de/news/launch-party-3'
+        );
       });
 
       it('handles relative links correctly on the initial render', () => {
@@ -844,14 +1014,12 @@ describe.each([
 
       it('requires a locale', () => {
         // @ts-expect-error -- Missing locale
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () => getPathname({href: '/about'});
       });
 
       it('can force a prefix for the default locale', () => {
-        expect(
-          getPathname({locale: 'en', href: '/about', forcePrefix: true})
-        ).toBe('/en/about');
+        expect(getPathname({locale: 'en', href: '/about', forcePrefix: true})).toBe('/en/about');
       });
     });
 
@@ -870,16 +1038,12 @@ describe.each([
       });
 
       it('forwards a redirect type', () => {
-        runInRender(() =>
-          redirectFn({href: '/', locale: 'en'}, RedirectType.push)
-        );
+        runInRender(() => redirectFn({href: '/', locale: 'en'}, RedirectType.push));
         expect(nextRedirectFn).toHaveBeenLastCalledWith('/', RedirectType.push);
       });
 
       it('can force a prefix for the default locale', () => {
-        runInRender(() =>
-          redirectFn({href: '/', locale: 'en', forcePrefix: true})
-        );
+        runInRender(() => redirectFn({href: '/', locale: 'en', forcePrefix: true}));
         expect(nextRedirectFn).toHaveBeenLastCalledWith('/en');
       });
     });
@@ -909,23 +1073,17 @@ describe.each([
       it('renders a prefix when currently on a secondary locale', () => {
         mockCurrentLocale('de');
         render(<Link href="/about">About</Link>);
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/eu/de/about');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe('/eu/de/about');
       });
     });
 
     describe('getPathname', () => {
       it('adds a prefix for the default locale', () => {
-        expect(getPathname({locale: 'en', href: '/about'})).toBe(
-          '/us/en/about'
-        );
+        expect(getPathname({locale: 'en', href: '/about'})).toBe('/us/en/about');
       });
 
       it('adds a prefix for a secondary locale', () => {
-        expect(getPathname({locale: 'de', href: '/about'})).toBe(
-          '/eu/de/about'
-        );
+        expect(getPathname({locale: 'de', href: '/about'})).toBe('/eu/de/about');
       });
     });
 
@@ -960,11 +1118,8 @@ describe.each([
       });
 
       it('renders a prefix eventually on the client side', () => {
-        mockLocation({host: 'example.com'});
         render(<Link href="/about">About</Link>);
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/en/about');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe('/en/about');
       });
     });
 
@@ -1015,45 +1170,32 @@ describe.each([
       });
 
       it('does not render a prefix eventually on the client side for the default locale of the given domain', () => {
-        mockLocation({host: 'example.com'});
         render(<Link href="/about">About</Link>);
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/about');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe('/about');
       });
 
       it('renders a prefix when when linking to a secondary locale on an unknown domain', () => {
-        mockLocation({host: 'localhost:3000'});
         render(
           <Link href="/about" locale="de">
             Über uns
           </Link>
         );
-        expect(
-          screen.getByRole('link', {name: 'Über uns'}).getAttribute('href')
-        ).toBe('/de/about');
+        expect(screen.getByRole('link', {name: 'Über uns'}).getAttribute('href')).toBe('/de/about');
       });
 
       it('renders a prefix when currently on a secondary locale', () => {
-        mockLocation({host: 'example.de'});
         mockCurrentLocale('ja');
         render(<Link href="/about">About</Link>);
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/ja/about');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe('/ja/about');
       });
 
       it('does not render a prefix when currently on a domain with a different default locale', () => {
-        mockLocation({host: 'example.de'});
         mockCurrentLocale('de');
         render(<Link href="/about">About</Link>);
-        expect(
-          screen.getByRole('link', {name: 'About'}).getAttribute('href')
-        ).toBe('/about');
+        expect(screen.getByRole('link', {name: 'About'}).getAttribute('href')).toBe('/about');
       });
 
       it('renders a prefix when currently on a secondary locale and linking to the default locale', () => {
-        mockLocation({host: 'example.de'});
         mockCurrentLocale('en');
         const markup = renderToString(
           <Link href="/about" locale="de">
@@ -1064,12 +1206,10 @@ describe.each([
       });
 
       it('accepts search params', () => {
-        render(
-          <Link href={{pathname: '/about', query: {foo: 'bar'}}}>Test</Link>
+        render(<Link href={{pathname: '/about', query: {foo: 'bar'}}}>Test</Link>);
+        expect(screen.getByRole('link', {name: 'Test'}).getAttribute('href')).toBe(
+          '/about?foo=bar'
         );
-        expect(
-          screen.getByRole('link', {name: 'Test'}).getAttribute('href')
-        ).toBe('/about?foo=bar');
       });
     });
 
@@ -1103,7 +1243,7 @@ describe.each([
   });
 
   describe("localePrefix: 'as-needed', with `domains` and `pathnames`", () => {
-    const {Link, permanentRedirect, redirect} = createNavigation({
+    const {Link, getPathname, permanentRedirect, redirect} = createNavigation({
       locales,
       defaultLocale,
       domains,
@@ -1111,14 +1251,26 @@ describe.each([
       pathnames
     });
 
+    describe('getPathname', () => {
+      it('keeps params with dot segments on the current origin for the default locale', () => {
+        expect(
+          getPathname({
+            locale: 'en',
+            href: {
+              pathname: '/catch-all/[[...parts]]',
+              params: {parts: ['..', '', 'example.com']}
+            }
+          })
+        ).toBe('/example.com');
+      });
+    });
+
     describe('Link', () => {
       it('accepts search params', () => {
-        render(
-          <Link href={{pathname: '/about', query: {foo: 'bar'}}}>Test</Link>
+        render(<Link href={{pathname: '/about', query: {foo: 'bar'}}}>Test</Link>);
+        expect(screen.getByRole('link', {name: 'Test'}).getAttribute('href')).toBe(
+          '/about?foo=bar'
         );
-        expect(
-          screen.getByRole('link', {name: 'Test'}).getAttribute('href')
-        ).toBe('/about?foo=bar');
       });
     });
 
@@ -1127,9 +1279,7 @@ describe.each([
       ['permanentRedirect', permanentRedirect, nextPermanentRedirect]
     ])('%s', (_, redirectFn, nextRedirectFn) => {
       it('accepts search params', () => {
-        runInRender(() =>
-          redirectFn({href: {pathname: '/', query: {foo: 'bar'}}, locale: 'en'})
-        );
+        runInRender(() => redirectFn({href: {pathname: '/', query: {foo: 'bar'}}, locale: 'en'}));
         expect(nextRedirectFn).toHaveBeenLastCalledWith('/?foo=bar');
       });
     });
@@ -1186,14 +1336,12 @@ describe.each([
 
       it('requires a locale', () => {
         // @ts-expect-error -- Missing locale
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () => getPathname({href: '/about'});
       });
 
       it('can force a prefix', () => {
-        expect(
-          getPathname({locale: 'en', href: '/about', forcePrefix: true})
-        ).toBe('/en/about');
+        expect(getPathname({locale: 'en', href: '/about', forcePrefix: true})).toBe('/en/about');
       });
     });
 
@@ -1207,16 +1355,12 @@ describe.each([
       });
 
       it('forwards a redirect type', () => {
-        runInRender(() =>
-          redirectFn({href: '/', locale: 'en'}, RedirectType.push)
-        );
+        runInRender(() => redirectFn({href: '/', locale: 'en'}, RedirectType.push));
         expect(nextRedirectFn).toHaveBeenLastCalledWith('/', RedirectType.push);
       });
 
       it('can force a prefix', () => {
-        runInRender(() =>
-          redirectFn({href: '/', locale: 'en', forcePrefix: true})
-        );
+        runInRender(() => redirectFn({href: '/', locale: 'en', forcePrefix: true}));
         expect(nextRedirectFn).toHaveBeenLastCalledWith('/en');
       });
     });

@@ -1,12 +1,11 @@
+// @vitest-environment jsdom
+
 import {fireEvent, render, screen} from '@testing-library/react';
-import {
-  usePathname as useNextPathname,
-  useRouter as useNextRouter
-} from 'next/navigation.js';
+import {usePathname as useNextPathname, useRouter as useNextRouter} from 'next/navigation.js';
 import {type Locale, useLocale} from 'use-intl';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import type {DomainsConfig, Pathnames} from '../../routing.js';
-import createNavigation from './createNavigation.js';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import type {DomainsConfig, Pathnames} from '../../routing.ts';
+import createNavigation from './createNavigation.ts';
 
 vi.mock('next/navigation.js');
 vi.mock('use-intl', async () => ({
@@ -18,25 +17,13 @@ function mockCurrentLocale(locale: Locale) {
   vi.mocked(useLocale).mockImplementation(() => locale);
 }
 
-function mockLocation(
-  location: Partial<typeof window.location>,
-  basePath?: string
-) {
-  delete (global.window as any).location;
-  global.window = Object.create(window);
-  (global.window as any).location = location;
-
-  if (location.pathname) {
-    const pathname = basePath
-      ? location.pathname.replace(basePath, '')
-      : location.pathname;
-    vi.mocked(useNextPathname).mockReturnValue(pathname);
-  }
+function mockPathname(pathname: string, basePath?: string) {
+  vi.mocked(useNextPathname).mockReturnValue(basePath ? pathname.replace(basePath, '') : pathname);
 }
 
 beforeEach(() => {
   mockCurrentLocale('en');
-  mockLocation({host: 'localhost:3000', pathname: '/en'});
+  mockPathname('/en');
 
   const router = {
     push: vi.fn(),
@@ -172,9 +159,7 @@ describe("localePrefix: 'always'", () => {
 
       it('handles search params via a final string', () => {
         invokeRouter((router) => router[method]('/test?foo=bar'));
-        expect(useNextRouter()[method]).toHaveBeenCalledWith(
-          '/en/test?foo=bar'
-        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/test?foo=bar');
       });
 
       it('handles search params via an object', () => {
@@ -184,16 +169,48 @@ describe("localePrefix: 'always'", () => {
             query: {foo: 'bar'}
           })
         );
-        expect(useNextRouter()[method]).toHaveBeenCalledWith(
-          '/en/test?foo=bar'
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/test?foo=bar');
+      });
+
+      it('handles search params via string in query', () => {
+        invokeRouter((router) =>
+          router[method]({
+            pathname: '/test',
+            query: '?foo=bar'
+          })
         );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/test?foo=bar');
+
+        invokeRouter((router) =>
+          router[method]({
+            pathname: '/test',
+            query: 'foo=bar'
+          })
+        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/test?foo=bar');
+      });
+
+      it('does not append dangling question mark for empty query', () => {
+        invokeRouter((router) =>
+          router[method]({
+            pathname: '/test',
+            query: {}
+          })
+        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/test');
+
+        invokeRouter((router) =>
+          router[method]({
+            pathname: '/test',
+            query: ''
+          })
+        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/test');
       });
 
       it('passes through absolute urls', () => {
         invokeRouter((router) => router[method]('https://example.com'));
-        expect(useNextRouter()[method]).toHaveBeenCalledWith(
-          'https://example.com'
-        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('https://example.com');
       });
 
       it('passes through relative urls', () => {
@@ -212,7 +229,6 @@ describe("localePrefix: 'always'", () => {
         invokeRouter((router) =>
           router.prefetch('/about', {
             locale: 'de',
-            // @ts-expect-error -- Somehow only works via the enum (which is not exported)
             kind: 'full'
           })
         );
@@ -228,7 +244,7 @@ describe("localePrefix: 'always'", () => {
 
     it('returns the correct pathname for the default locale', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/en/about'});
+      mockPathname('/en/about');
 
       renderPathname();
       screen.getByText('/about');
@@ -236,7 +252,7 @@ describe("localePrefix: 'always'", () => {
 
     it('returns the correct pathname for a secondary locale', () => {
       mockCurrentLocale('de');
-      mockLocation({pathname: '/de/about'});
+      mockPathname('/de/about');
 
       renderPathname();
       screen.getByText('/about');
@@ -322,6 +338,45 @@ describe("localePrefix: 'always', with `localeCookie`", () => {
   });
 });
 
+describe.each([false, undefined, null])(
+  "localePrefix: 'always', with `localeCookie` flags set to `%s`",
+  (value) => {
+    const {Link, useRouter} = createNavigation({
+      locales,
+      defaultLocale,
+      localePrefix: 'always',
+      localeCookie: {
+        partitioned: value as boolean | undefined,
+        secure: value as boolean | undefined
+      }
+    });
+
+    it('omits the flags when switching the locale with `Link`', () => {
+      global.document.cookie = 'NEXT_LOCALE=en';
+      const cookieSpy = vi.spyOn(global.document, 'cookie', 'set');
+
+      render(
+        <Link href="/" locale="de">
+          Test
+        </Link>
+      );
+      fireEvent.click(screen.getByRole('link', {name: 'Test'}));
+
+      expect(cookieSpy).toHaveBeenCalledWith('NEXT_LOCALE=de;sameSite=lax;path=/;');
+      cookieSpy.mockRestore();
+    });
+
+    it('omits the flags when switching the locale with `useRouter`', () => {
+      const cookieSpy = vi.spyOn(global.document, 'cookie', 'set');
+
+      getInvokeRouter(useRouter)((router) => router.push('/about', {locale: 'de'}));
+
+      expect(cookieSpy).toHaveBeenCalledWith('NEXT_LOCALE=de;sameSite=lax;path=/;');
+      cookieSpy.mockRestore();
+    });
+  }
+);
+
 describe("localePrefix: 'always', with `basePath`", () => {
   const {useRouter} = createNavigation({
     locales,
@@ -331,7 +386,7 @@ describe("localePrefix: 'always', with `basePath`", () => {
 
   beforeEach(() => {
     process.env._next_intl_base_path = '/base/path';
-    mockLocation({pathname: '/base/path/en'}, '/base/path');
+    mockPathname('/base/path/en', '/base/path');
   });
 
   afterEach(() => {
@@ -369,7 +424,6 @@ describe("localePrefix: 'always', with `basePath`", () => {
 });
 
 describe("localePrefix: 'always', with `pathnames`", () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const {usePathname, useRouter} = createNavigation({
     locales,
     defaultLocale,
@@ -401,9 +455,7 @@ describe("localePrefix: 'always', with `pathnames`", () => {
             }
           })
         );
-        expect(useNextRouter()[method]).toHaveBeenCalledWith(
-          '/en/news/launch-party-3'
-        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/news/launch-party-3');
       });
 
       it('handles search params', () => {
@@ -415,9 +467,25 @@ describe("localePrefix: 'always', with `pathnames`", () => {
             }
           })
         );
-        expect(useNextRouter()[method]).toHaveBeenCalledWith(
-          '/en/about?foo=bar'
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/about?foo=bar');
+      });
+
+      it('handles search params via string in query with pathnames', () => {
+        invokeRouter((router) =>
+          router[method]({
+            pathname: '/about',
+            query: '?foo=bar'
+          })
         );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/about?foo=bar');
+
+        invokeRouter((router) =>
+          router[method]({
+            pathname: '/about',
+            query: 'foo=bar'
+          })
+        );
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/about?foo=bar');
       });
 
       it('disallows unknown pathnames', () => {
@@ -464,6 +532,50 @@ describe("localePrefix: 'always', with `pathnames`", () => {
   });
 });
 
+// TypeScript gives up on comparing an object whose `pathname` is a union of
+// more than 25 members against one union member per pathname (see #726)
+describe('with more than 25 `pathnames`', () => {
+  // 30 sections, more than the 25 pathnames TypeScript compares one at a time
+  const letters = ['a', 'b', 'c', 'd', 'e'] as const;
+  const digits = [1, 2, 3, 4, 5, 6] as const;
+  const sections = letters.flatMap((letter) => digits.map((digit) => `${letter}${digit}` as const));
+  type OrgPathname = `/[orgSlug]/${(typeof sections)[number]}`;
+
+  const {useRouter} = createNavigation({
+    locales,
+    defaultLocale,
+    pathnames: {
+      ...pathnames,
+      ...(Object.fromEntries(
+        sections.map((section) => [`/[orgSlug]/${section}`, `/[orgSlug]/${section}`])
+      ) as Record<OrgPathname, string>)
+    }
+  });
+
+  describe('useRouter', () => {
+    const invokeRouter = getInvokeRouter(useRouter);
+
+    describe.each(['push', 'replace', 'prefetch'] as const)('`%s`', (method) => {
+      it('accepts a union of pathnames that share their params', () => {
+        const pathname = '/[orgSlug]/e6' as OrgPathname;
+        invokeRouter((router) => router[method]({pathname, params: {orgSlug: 'acme'}}));
+        expect(useNextRouter()[method]).toHaveBeenCalledWith('/en/acme/e6');
+      });
+
+      it('restricts invalid usage', () => {
+        const pathname = '/[orgSlug]/a1' as OrgPathname;
+        // oxlint-disable-next-line no-unused-expressions
+        (router: ReturnType<typeof useRouter>) => {
+          // @ts-expect-error -- Missing params
+          router[method]({pathname});
+          // @ts-expect-error -- Unknown param
+          router[method]({pathname, params: {slug: 'acme'}});
+        };
+      });
+    });
+  });
+});
+
 describe("localePrefix: 'always', custom `prefixes`", () => {
   const {usePathname} = createNavigation({
     locales,
@@ -479,7 +591,7 @@ describe("localePrefix: 'always', custom `prefixes`", () => {
   describe('usePathname', () => {
     it('returns the correct pathname for a custom locale prefix', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/uk/about'});
+      mockPathname('/uk/about');
       renderPathname();
       screen.getByText('/about');
     });
@@ -487,7 +599,7 @@ describe("localePrefix: 'always', custom `prefixes`", () => {
     // https://github.com/vercel/next.js/issues/73085
     it('is tolerant when a locale is used in the pathname', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/en/about'});
+      mockPathname('/en/about');
       renderPathname();
       screen.getByText('/about');
     });
@@ -572,7 +684,7 @@ describe("localePrefix: 'as-needed'", () => {
   describe('usePathname', () => {
     it('returns the correct pathname for the default locale', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/about'});
+      mockPathname('/about');
 
       renderPathname();
       screen.getByText('/about');
@@ -580,7 +692,7 @@ describe("localePrefix: 'as-needed'", () => {
 
     it('returns the correct pathname for a secondary locale', () => {
       mockCurrentLocale('de');
-      mockLocation({pathname: '/de/about'});
+      mockPathname('/de/about');
 
       renderPathname();
       screen.getByText('/about');
@@ -605,14 +717,14 @@ describe("localePrefix: 'as-needed', custom `prefixes`", () => {
   // https://github.com/vercel/next.js/issues/73085
   it('is tolerant when a locale is used in the pathname for the default locale', () => {
     mockCurrentLocale('en');
-    mockLocation({pathname: '/en/about'});
+    mockPathname('/en/about');
     renderPathname();
     screen.getByText('/about');
   });
 
   it('is tolerant when a locale is used in the pathname for a non-default locale', () => {
     mockCurrentLocale('de');
-    mockLocation({pathname: '/de/about'});
+    mockPathname('/de/about');
     renderPathname();
     screen.getByText('/about');
   });
@@ -661,14 +773,14 @@ describe("localePrefix: 'as-needed', with `domains`", () => {
     describe.each(['push', 'replace'] as const)('`%s`', (method) => {
       it('does not prefix the default locale when on a domain with a matching defaultLocale', () => {
         mockCurrentLocale('en');
-        mockLocation({pathname: '/about', host: 'example.com'});
+        mockPathname('/about');
         invokeRouter((router) => router[method]('/about'));
         expect(useNextRouter()[method]).toHaveBeenCalledWith('/about');
       });
 
       it('does not prefix the default locale when on a domain with a different defaultLocale', () => {
         mockCurrentLocale('de');
-        mockLocation({pathname: '/about', host: 'example.de'});
+        mockPathname('/about');
         invokeRouter((router) => router[method]('/about'));
         expect(useNextRouter()[method]).toHaveBeenCalledWith('/about');
       });
@@ -676,7 +788,7 @@ describe("localePrefix: 'as-needed', with `domains`", () => {
       it('does not prefix the default locale when on an unknown domain', () => {
         const consoleSpy = vi.spyOn(console, 'error');
         mockCurrentLocale('en');
-        mockLocation({pathname: '/about', host: 'localhost:3000'});
+        mockPathname('/about');
         invokeRouter((router) => router[method]('/about'));
         expect(useNextRouter()[method]).toHaveBeenCalledWith('/about');
         expect(consoleSpy).not.toHaveBeenCalled();
@@ -690,28 +802,28 @@ describe("localePrefix: 'as-needed', with `domains`", () => {
   describe('usePathname', () => {
     it('returns the correct pathname for the default locale', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/about', host: 'example.com'});
+      mockPathname('/about');
       renderPathname();
       screen.getByText('/about');
     });
 
     it('returns the correct pathname for a secondary locale', () => {
       mockCurrentLocale('de');
-      mockLocation({pathname: '/de/about', host: 'example.com'});
+      mockPathname('/de/about');
       renderPathname();
       screen.getByText('/about');
     });
 
     it('returns the correct pathname for the default locale on a domain with a different defaultLocale', () => {
       mockCurrentLocale('de');
-      mockLocation({pathname: '/about', host: 'example.de'});
+      mockPathname('/about');
       renderPathname();
       screen.getByText('/about');
     });
 
     it('returns the correct pathname for a secondary locale on a domain with a different defaultLocale', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/en/about', host: 'example.de'});
+      mockPathname('/en/about');
       renderPathname();
       screen.getByText('/about');
     });
@@ -747,13 +859,9 @@ describe("localePrefix: 'never'", () => {
 
     it('updates the href when the query changes', () => {
       const {rerender} = render(<Link href={{pathname: '/'}}>Test</Link>);
-      expect(
-        screen.getByRole('link', {name: 'Test'}).getAttribute('href')
-      ).toBe('/');
+      expect(screen.getByRole('link', {name: 'Test'}).getAttribute('href')).toBe('/');
       rerender(<Link href={{pathname: '/', query: {foo: 'bar'}}}>Test</Link>);
-      expect(
-        screen.getByRole('link', {name: 'Test'}).getAttribute('href')
-      ).toBe('/?foo=bar');
+      expect(screen.getByRole('link', {name: 'Test'}).getAttribute('href')).toBe('/?foo=bar');
     });
   });
 
@@ -794,7 +902,6 @@ describe("localePrefix: 'never'", () => {
       invokeRouter((router) =>
         router.prefetch('/about', {
           locale: 'ja',
-          // @ts-expect-error -- Somehow only works via the enum (which is not exported)
           kind: 'auto'
         })
       );
@@ -817,7 +924,7 @@ describe("localePrefix: 'never'", () => {
   describe('usePathname', () => {
     it('returns the correct pathname for the default locale', () => {
       mockCurrentLocale('en');
-      mockLocation({pathname: '/about'});
+      mockPathname('/about');
 
       renderPathname();
       screen.getByText('/about');
@@ -825,7 +932,7 @@ describe("localePrefix: 'never'", () => {
 
     it('returns the correct pathname for a secondary locale', () => {
       mockCurrentLocale('de');
-      mockLocation({pathname: '/about'});
+      mockPathname('/about');
 
       renderPathname();
       screen.getByText('/about');
@@ -842,7 +949,7 @@ describe("localePrefix: 'never', with `basePath`", () => {
 
   beforeEach(() => {
     process.env._next_intl_base_path = '/base/path';
-    mockLocation({pathname: '/base/path/en'}, '/base/path');
+    mockPathname('/base/path/en', '/base/path');
   });
 
   afterEach(() => {

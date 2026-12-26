@@ -43,7 +43,7 @@ export default function BlogPostPublishedDate({published}: Props) {
 让我们来看看在不同情况下该组件的渲染环境：
 
 | 类型              | 服务器 | 客户端 |
-| ----------------- | ------ | ------ |
+| ---------------- | ------ | ------ |
 | 服务器组件        | ✅     |        |
 | 客户端组件        | ✅     | ✅     |
 
@@ -252,11 +252,7 @@ type Props = {
   locale: string;
 };
 
-export default function BlogPostPublishedDate({
-  published,
-  timeZone,
-  locale
-}: Props) {
+export default function BlogPostPublishedDate({published, timeZone, locale}: Props) {
   return <p>{format(published, timeZone, 'MMM d, yyyy', {locale})}</p>;
 }
 ```

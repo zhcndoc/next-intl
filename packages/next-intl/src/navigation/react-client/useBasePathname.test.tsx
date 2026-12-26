@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
 import {usePathname as useNextPathname} from 'next/navigation.js';
 import {useLocale} from 'use-intl';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {NextIntlClientProvider} from '../../index.react-client.js';
-import useBasePathname from './useBasePathname.js';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {NextIntlClientProvider} from '../../index.react-client.ts';
+import useBasePathname from './useBasePathname.ts';
 
 vi.mock('next/navigation.js');
 vi.mock('use-intl', async () => ({

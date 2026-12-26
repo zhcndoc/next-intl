@@ -116,6 +116,8 @@ function About() {
 }
 ```
 
+**注意**：只有在使用 `useTranslations` 时，增强 `Messages` 才会生效。如果您使用的是 [`useExtracted`](/docs/usage/extraction)，则可以跳过这一步。
+
 要启用此验证，可按如下方式调整 `AppConfig`：
 
 ```ts filename="global.ts"
@@ -130,6 +132,12 @@ declare module 'next-intl' {
 ```
 
 您可以自由定义接口，但如果本地有消息文件，自动根据默认 locale 的消息生成类型会很有帮助。
+
+<Callout>
+
+类型检查能发现未知的键，但无法发现不再使用的消息或翻译中的问题。要同时检查这些情况，您还可以[对消息进行 lint 检查](/docs/workflows/messages)。
+
+</Callout>
 
 <Details id="messages-performance-tsc">
 <summary>这会影响类型检查的性能吗？</summary>

@@ -1,15 +1,9 @@
 import {useRouter} from 'next/router';
-import {
-  DocsThemeConfig,
-  Navbar,
-  ThemeSwitch,
-  useConfig
-} from 'nextra-theme-docs';
+import {DocsThemeConfig, Navbar, useConfig} from 'nextra-theme-docs';
 import {ComponentProps} from 'react';
 import AlgoliaSearch from '@/components/AlgoliaSearch';
 import Footer from '@/components/Footer';
 import Logo from '@/components/Logo';
-import PartnerSidebar from '@/components/PartnerSidebar';
 import Pre from '@/components/Pre';
 import config from './config';
 
@@ -56,21 +50,8 @@ export default {
     defaultMenuCollapseLevel: 1,
     toggleButton: false
   },
-  themeSwitch: {
-    component(props: ComponentProps<typeof ThemeSwitch>) {
-      return (
-        <div className="flex items-end justify-between">
-          <PartnerSidebar />
-          <ThemeSwitch {...props} />
-        </div>
-      );
-    }
-  },
   navbar: {
-    component: function CustomNavbar({
-      items,
-      ...rest
-    }: ComponentProps<typeof Navbar>) {
+    component: function CustomNavbar({items, ...rest}: ComponentProps<typeof Navbar>) {
       const router = useRouter();
       const isRoot = router.pathname === '/';
       // https://github.com/shuding/nextra/issues/2836
@@ -116,8 +97,7 @@ export default {
     }).toString();
 
     const description =
-      pageConfig.frontMatter.description ||
-      'Internationalization (i18n) for Next.js';
+      pageConfig.frontMatter.description || 'Internationalization (i18n) for Next.js';
     const title = pageConfig.title + TITLE_TEMPLATE_SUFFIX;
 
     return (
@@ -132,29 +112,11 @@ export default {
 
         <meta content={ogImageUrl.toString()} name="og:image" />
 
-        <link
-          href="/favicon/apple-touch-icon.png"
-          rel="apple-touch-icon"
-          sizes="180x180"
-        />
-        <link
-          href="/favicon/favicon-32x32.png"
-          rel="icon"
-          sizes="32x32"
-          type="image/png"
-        />
-        <link
-          href="/favicon/favicon-16x16.png"
-          rel="icon"
-          sizes="16x16"
-          type="image/png"
-        />
+        <link href="/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
+        <link href="/favicon/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png" />
+        <link href="/favicon/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png" />
         <link href="/favicon/site.webmanifest" rel="manifest" />
-        <link
-          color="#5bbad5"
-          href="/favicon/safari-pinned-tab.svg"
-          rel="mask-icon"
-        />
+        <link color="#5bbad5" href="/favicon/safari-pinned-tab.svg" rel="mask-icon" />
         <meta content="#da532c" name="msapplication-TileColor" />
         <meta content="#ffffff" name="theme-color" />
 

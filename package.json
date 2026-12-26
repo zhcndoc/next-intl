@@ -2,15 +2,31 @@
   "name": "root",
   "private": true,
   "scripts": {
+    "check": "sherif && pnpm build-packages --output-logs=errors-only && knip && turbo run typegen --output-logs=errors-only && vp check",
     "version-packages": "changeset version && pnpm install --lockfile-only",
-    "release:approve": "./scripts/approve-release.sh",
-    "build-packages": "turbo run build --filter './packages/**' --filter '!./packages/swc-plugin-extractor'"
+    "build-packages": "turbo run build --filter './packages/**'",
+    "dev-packages": "turbo watch build --filter './packages/**' --output-logs=new-only",
+    "approve-release": "./scripts/approve-release.sh"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "1.0.1",
+    "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
-    "pkg-pr-new": "0.0.93",
-    "turbo": "2.11.10"
+    "@types/node": "catalog:",
+    "knip": "^6.57.0",
+    "pkg-pr-new": "^0.0.95",
+    "sherif": "^1.13.0",
+    "turbo": "^2.11.13",
+    "vite-plus": "catalog:"
   },
-  "packageManager": "pnpm@12.18.0"
+  "engines": {
+    "node": "^26.0.0"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "sherif": {
+    "failOnWarnings": true,
+    "ignorePackage": [
+      "./docs",
+      "./examples/example-pages-router-legacy"
+    ]
+  }
 }

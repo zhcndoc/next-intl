@@ -1,7 +1,7 @@
-import {describe, expect, it, vi} from 'vitest';
-import {getTranslations} from '../server.react-server.js';
-import {isPromise} from '../shared/utils.js';
-import {renderToStream} from './testUtils.js';
+import {cache} from 'react';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import {getTranslations} from '../server.react-server.ts';
+import {isPromise} from '../shared/utils.ts';
 import {
   _createCache,
   useFormatter,
@@ -9,7 +9,8 @@ import {
   useMessages,
   useNow,
   useTranslations
-} from './index.js';
+} from './index.ts';
+import {renderToStream} from './testUtils.tsx';
 
 vi.mock('react');
 
@@ -36,6 +37,11 @@ vi.mock('use-intl/core', async (importActual) => {
 });
 
 describe('performance', () => {
+  beforeEach(() => {
+    (cache as any).reset();
+    vi.mocked(_createCache).mockClear();
+  });
+
   it('suspends only once when using a mixture of hooks', async () => {
     let renderCount = 0;
 
@@ -85,6 +91,5 @@ describe('performance', () => {
     await getTranslations('Component2');
 
     expect(vi.mocked(_createCache).mock.calls.length).toBe(1);
-    vi.mocked(_createCache).mockReset();
   });
 });

@@ -1,61 +1,31 @@
 {
   "name": "use-intl",
-  "version": "4.15.1",
-  "sideEffects": false,
-  "author": "Jan Amann <jan@amann.work>",
+  "version": "4.16.2",
+  "description": "Internationalization (i18n) for React",
+  "keywords": [
+    "format",
+    "formatting",
+    "i18n",
+    "internationalization",
+    "intl",
+    "localization",
+    "react",
+    "translate",
+    "translation"
+  ],
+  "homepage": "https://next-intl.dev",
+  "license": "MIT",
+  "author": "Jan Amann <jan@eloqnt.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amannn/next-intl.git"
+  },
   "funding": [
     {
       "type": "individual",
       "url": "https://github.com/sponsors/amannn"
     }
   ],
-  "description": "Internationalization (i18n) for React",
-  "license": "MIT",
-  "homepage": "https://next-intl.dev",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/amannn/next-intl.git"
-  },
-  "scripts": {
-    "build": "rm -rf dist && rollup -c",
-    "test": "TZ=Europe/Berlin vitest",
-    "lint": "pnpm run lint:source && pnpm run lint:package",
-    "lint:source": "eslint src test && tsc --noEmit && pnpm run lint:prettier",
-    "lint:package": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm",
-    "lint:prettier": "prettier src --check",
-    "prepublishOnly": "turbo build",
-    "size": "size-limit"
-  },
-  "type": "module",
-  "main": "./dist/esm/production/index.js",
-  "typings": "./dist/types/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/types/index.d.ts",
-      "development": "./dist/esm/development/index.js",
-      "default": "./dist/esm/production/index.js"
-    },
-    "./core": {
-      "types": "./dist/types/core.d.ts",
-      "development": "./dist/esm/development/core.js",
-      "default": "./dist/esm/production/core.js"
-    },
-    "./react": {
-      "types": "./dist/types/react.d.ts",
-      "development": "./dist/esm/development/react.js",
-      "default": "./dist/esm/production/react.js"
-    },
-    "./format-message": {
-      "types": "./dist/types/core/format-message/index.d.ts",
-      "development": "./dist/esm/development/format-message/index.js",
-      "default": "./dist/esm/production/format-message/index.js"
-    },
-    "./format-message/format-only": {
-      "types": "./dist/types/core/format-message/format-only.d.ts",
-      "development": "./dist/esm/development/format-message/format-only.js",
-      "default": "./dist/esm/production/format-message/format-only.js"
-    }
-  },
   "files": [
     "dist",
     "core.d.ts",
@@ -63,22 +33,65 @@
     "format-message.d.ts",
     "format-message"
   ],
-  "keywords": [
-    "react",
-    "intl",
-    "i18n",
-    "internationalization",
-    "localization",
-    "translate",
-    "translation",
-    "format",
-    "formatting"
-  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/esm/production/index.js",
+  "typings": "./dist/esm/production/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/production/index.d.ts",
+      "development": "./dist/esm/development/index.js",
+      "default": "./dist/esm/production/index.js"
+    },
+    "./core": {
+      "types": "./dist/esm/production/core.d.ts",
+      "development": "./dist/esm/development/core.js",
+      "default": "./dist/esm/production/core.js"
+    },
+    "./react": {
+      "types": "./dist/esm/production/react.d.ts",
+      "development": "./dist/esm/development/react.js",
+      "default": "./dist/esm/production/react.js"
+    },
+    "./format-message": {
+      "types": "./dist/esm/production/format-message/index.d.ts",
+      "development": "./dist/esm/development/format-message/index.js",
+      "default": "./dist/esm/production/format-message/index.js"
+    },
+    "./format-message/format-only": {
+      "types": "./dist/esm/production/format-message/format-only.d.ts",
+      "development": "./dist/esm/development/format-message/format-only.js",
+      "default": "./dist/esm/production/format-message/format-only.js"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "prepublishOnly": "turbo build",
+    "size": "size-limit"
+  },
   "dependencies": {
+    "@eloqnt/icu-minify": "workspace:^",
     "@formatjs/fast-memoize": "^3.1.0",
     "@schummar/icu-type-parser": "1.21.5",
-    "icu-minify": "workspace:^",
     "intl-messageformat": "^11.1.0 || ^12.0.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@size-limit/preset-small-lib": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "date-fns": "^4.4.0",
+    "jsdom": "catalog:",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "size-limit": "catalog:",
+    "tinyspy": "^4.0.6",
+    "tools": "workspace:^",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
@@ -88,28 +101,5 @@
     "@types/react": {
       "optional": true
     }
-  },
-  "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@size-limit/preset-small-lib": "^11.2.0",
-    "@testing-library/react": "^16.3.3",
-    "@types/node": "^20.19.43",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "date-fns": "^4.4.0",
-    "eslint": "9.11.1",
-    "eslint-config-molindo": "^8.0.0",
-    "eslint-plugin-react-compiler": "0.0.0-experimental-8e3b87c-20240822",
-    "prettier": "^3.9.10",
-    "publint": "^0.3.25",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "rollup": "^4.68.2",
-    "size-limit": "^11.2.0",
-    "tinyspy": "^4.0.6",
-    "tools": "workspace:^",
-    "typescript": "^6.0.3",
-    "vitest": "^3.2.7"
-  },
-  "prettier": "eslint-config-molindo/.prettierrc.json"
+  }
 }

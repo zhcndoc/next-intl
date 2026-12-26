@@ -1,0 +1,50 @@
+{
+  "name": "@eloqnt/messages",
+  "version": "0.1.0",
+  "description": "Reads and writes messages files for eloqnt and next-intl (internal)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amannn/next-intl.git",
+    "directory": "packages/messages"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    "./_internal": {
+      "types": "./dist/_internal.d.mts",
+      "import": "./dist/_internal.mjs",
+      "default": "./dist/_internal.mjs"
+    },
+    "./_internal-codec": {
+      "types": "./dist/_internal-codec.d.mts",
+      "import": "./dist/_internal-codec.mjs",
+      "default": "./dist/_internal-codec.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "prepublishOnly": "turbo build",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@eloqnt/config": "workspace:~",
+    "@eloqnt/format-json": "workspace:~",
+    "@eloqnt/format-po": "workspace:~"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tools": "workspace:^",
+    "vite-plus": "catalog:"
+  }
+}

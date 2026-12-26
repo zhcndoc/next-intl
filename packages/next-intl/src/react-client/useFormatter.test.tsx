@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
-import {expect, it} from 'vitest';
-import {NextIntlClientProvider, useFormatter} from './index.js';
+import {expect, it} from 'vite-plus/test';
+import {NextIntlClientProvider, useFormatter} from './index.ts';
 
 function Component() {
   const format = useFormatter();

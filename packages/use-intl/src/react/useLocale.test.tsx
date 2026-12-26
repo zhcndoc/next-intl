@@ -1,7 +1,9 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
-import {it} from 'vitest';
-import IntlProvider from './IntlProvider.js';
-import useLocale from './useLocale.js';
+import {it} from 'vite-plus/test';
+import IntlProvider from './IntlProvider.tsx';
+import useLocale from './useLocale.ts';
 
 it('returns the current locale', () => {
   function Component() {

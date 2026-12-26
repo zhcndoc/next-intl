@@ -515,7 +515,7 @@ link: <https://example.com/en>; rel="alternate"; hreflang="en",
 
 其中 [`x-default`](https://developers.google.com/search/docs/specialty/international/localized-versions#xdefault) 用于指向一种在用户浏览器语言不匹配时可使用的变体。本例中的 `x-default` 用于语言选择与检测，实际是发起 307 重定向到最佳匹配语言。
 
-为了提供完整 URL，域名从 `x-forwarded-host` 头读取，若无则回退到 `host` （托管平台通常自动提供这些头）。
+为了提供完整的 URL，系统会从 `x-forwarded-host` 请求头读取域名，若无则回退到 `host`（托管平台通常自动提供这些请求头）。如果你在代理或 CDN 后自行托管应用，请确保由代理或 CDN 设置 `x-forwarded-host`，并覆盖客户端发送的任何值。
 
 你中间件配置的选项，如 `domains`、`pathnames` 和 `basePath`，都会自动纳入。
 

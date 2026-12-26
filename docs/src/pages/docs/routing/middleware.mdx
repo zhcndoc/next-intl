@@ -130,7 +130,7 @@ export const config = {
 };
 ```
 
-{/* 请与 `packages/next-intl/test/middleware/middleware.test.tsx` 保持同步 */}
+{/* Keep this in sync with `packages/next-intl/src/middleware/middleware.test.ts` */}
 
 注意，一些第三方提供商比如 [Vercel Analytics](https://vercel.com/analytics) 通常使用内部端点，这些端点会重写为外部 URL（例如 `/_vercel/insights/view`）。请确保将这些请求排除在您的中间件匹配规则外，避免它们被错误重写。
 
@@ -187,22 +187,18 @@ const handleI18nRouting = createMiddleware(routing);
 export default async function proxy(request: NextRequest) {
   let response = handleI18nRouting(request);
 
-  // 当设置了 NEW_PROFILE cookie 时进行额外重写
+  // Additional rewrite when NEW_PROFILE cookie is set
   if (response.ok) {
-    // （不针对错误或重定向）
+    // (not for errors or redirects)
     const [, locale, ...rest] = new URL(
       response.headers.get('x-middleware-rewrite') || request.url
     ).pathname.split('/');
     const pathname = '/' + rest.join('/');
 
-    if (
-      pathname === '/profile' &&
-      request.cookies.get('NEW_PROFILE')?.value === 'true'
-    ) {
-      response = NextResponse.rewrite(
-        new URL(`/${locale}/profile/new`, request.url),
-        {headers: response.headers}
-      );
+    if (pathname === '/profile' && request.cookies.get('NEW_PROFILE')?.value === 'true') {
+      response = NextResponse.rewrite(new URL(`/${locale}/profile/new`, request.url), {
+        headers: response.headers
+      });
     }
   }
 
@@ -210,7 +206,7 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 仅匹配国际化路径名
+  // Match only internationalized pathnames
   matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)'
 };
 ```

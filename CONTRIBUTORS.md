@@ -10,9 +10,9 @@ There are several ways you can contribute:
 2. **Docs**: We focus on documentation as much as we do on the code itself. We strive to create helpful learning resources that efficiently communicate concepts and address common user issues. If you encounter areas that need clarification or have ideas to improve our documentation, we welcome and appreciate your contributions!
 3. **Bug fixes**: Fixing a bug always starts with creating a regression test that reliably reproduces the broken behavior. This alone is a valuable contribution and can be submitted as a pull request. If you're up for the challenge, feel free to provide the bug fix as well!
 4. **New features**: We encourage proposing feature ideas as issues prior to starting development. This practice helps to avoid duplicated efforts and allows us to align on the direction before investing significant development time. Note that features for exotic use cases that can already be achieved with the current feature set are unlikely to get merged, as the maintainence of such features over time takes significant effort.
-5. **Sponsorship**: `next-intl` is provided free of charge, but the project takes significant time to maintain. Luckily, `next-intl` receives regular funding from its primary sponsor [Crowdin](https://crowdin.com). However, features still need to be prioritized and user support is limited. If you'd like to give back in a financial way, you can consider [providing sponsorship](https://github.com/sponsors/amannn) for the lead maintainer [@amannn](https://github.com/amannn).
+5. **Sponsorship**: `next-intl` is provided free of charge, but the project takes significant time to maintain. Features still need to be prioritized and user support is limited. If you'd like to give back in a financial way, you can consider [providing sponsorship](https://github.com/sponsors/amannn) for the lead maintainer [@amannn](https://github.com/amannn).
 
-Open source work should be fun for everyone involved. Let's make sure it stays that way! Our communication style aims to be clear and friendly. We value empathy, respect, and understanding different perspectives.
+Open source work should be fun for everyone involved. Let's make sure it stays that way! Our communication style aims to be clear and friendly. We value empathy, respect, and understanding different perspectives. Everyone taking part in this project follows our [code of conduct](./CODE_OF_CONDUCT.md).
 
 Thank you for being a part of this project! 🙌
 
@@ -31,42 +31,43 @@ We aim to create resources that help developers in the following situations:
 ### Setup
 
 1. Make sure you have [pnpm](https://pnpm.io/) installed
-2. Clone the repo
-3. `pnpm install`
-4. `pnpm build-packages`
+2. Install Rust via [rustup](https://rustup.rs/)
+3. Clone the repo
+4. `pnpm install`
+5. `pnpm build-packages`
 
 Now, you're all set and you can work on individual packages.
+
+While you work on a package, `pnpm dev-packages` rebuilds it and its dependents whenever you save. Examples use the packages from the workspace, so an example's dev server running alongside (e.g. `pnpm --filter example-app-router dev`) picks up your changes.
 
 ### Tests
 
 There are currently two test setups:
 
-1. Packages use [Vitest](https://vitest.dev/)
+1. Packages use [Vitest](https://vitest.dev/) (via `vp test`)
 2. Examples use [Playwright](https://playwright.dev/)
-
-In either case, you can focus individual tests during development via `it.only`.
 
 ### Linting & formatting
 
-This project uses ESLint for detecting issues in code, as well as Prettier for formatting.
+This project uses [Oxlint](https://oxc.rs/docs/guide/usage/linter) (via `vp lint`) for detecting issues in code, as well as [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) (via `vp fmt`) for formatting. Both are configured once for the whole repository in the root `vite.config.ts`, with `overrides` for rules that only apply to some paths (e.g. `packages/**`).
 
-It's recommended to use an editor integration for both, so that autofixable issues are automatically resolved. For editor plugins to work correctly, you should open individual packages you work on as the workspace root (e.g. `next-intl/packages/next-intl` instead of `next-intl`).
-
-Alternatively, you can run ESLint and Prettier via the command line:
+You can lint, format and type-check the whole repository via the command line:
 
 ```sh
-cd packages/next-intl
-pnpm eslint src --fix
-pnpm prettier src --write
+pnpm check --fix
 ```
+
+This builds the packages and generates the Next.js route types first, since type-checking depends on them.
 
 ### Pull requests
 
 This repository uses [action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) to ensure that pull request titles match the [Conventional Commits spec](https://www.conventionalcommits.org/en/v1.0.0/). PR titles become the commit messages on `main`, and use sentence case after the type prefix.
 
+If your PR changes a published package, add a changeset with `pnpm changeset` (see [releases](#stable-releases)).
+
 ## Repository workflows
 
-- New issues receive the `unconfirmed` label upon creation and should be regularly triaged. If the issue is actionable, the `unconfirmed` label should be removed. If this is not the case, the issue will be closed after 30 days.
+- New issues receive the `unconfirmed` label upon creation and should be regularly triaged. If the issue is actionable, the `unconfirmed` label should be removed. If this is not the case, the issue will be closed automatically (see [`close-stale.yml`](./.github/workflows/close-stale.yml)).
 - Add the `reproduction-missing` label to an issue to automatically add a comment and to mark it for being automatically closed in the future in case no reproduction gets added.
 - Add the `needs-isolation` label to issues that require further isolation since they might contain extraneous code or 3rd party libraries that make it hard to understand if an issue is caused by `next-intl`.
 
@@ -78,18 +79,26 @@ Releases are automated with [changesets](https://github.com/changesets/changeset
 
 A PR that changes a published package adds a changeset with `pnpm changeset`, which asks for the packages, the bump type (patch, minor, major) and a summary for the changelog. PRs without changes to published packages (docs, CI, tests) don't need one.
 
-When a PR with changesets is merged to `main`, CI consumes them right away: it bumps the versions, updates the changelogs, pushes a version commit and a tag per package, uploads the new versions with `pnpm stage publish` and, if `next-intl` was released, creates a draft GitHub release for it. The other packages only have their `CHANGELOG.md`, so the repo's "Latest" release is always `next-intl`. To batch several changes into one release, collect them on a branch and merge that.
+When a PR with changesets is merged to `main`, CI consumes them right away: it bumps the versions, updates the changelogs, pushes a version commit and a tag per package, uploads the new versions with `pnpm stage publish` and, if `next-intl` was released, creates a draft GitHub release for it. The other packages only have their `CHANGELOG.md`, so the repo's "Latest" release is always `next-intl`.
 
 Nothing is installable until a maintainer approves the staged versions with 2FA:
 
-- `pnpm release:approve` (needs `npm login` and `gh auth login`) shows the staged versions in a picker, approves the ones you select with one OTP and publishes the draft release. Select all staged versions, since packages can depend on each other's new versions.
+- `pnpm approve-release` (needs `npm login`, `gh auth login` and Rust) checks that the staged SWC plugin was built from its source, shows the staged versions in a picker, approves the ones you select with one OTP and publishes the draft release. Select all staged versions, since packages can depend on each other's new versions.
 - Alternatively, approve them on npmjs.com ("Staged Packages") and publish the draft release on GitHub.
 
 To abandon a release, reject the staged versions and delete the draft release.
 
+### Batching changes
+
+When several changes are known to be coming, they can optionally be collected on a `canary` branch, so they're released together instead of one release each:
+
+1. Create `canary` from `main` and target PRs at it.
+2. Open a draft PR from `canary` to `main` with a single list of all PRs targeting `canary`, whether merged or still open. Repeat `Closes #…` there for each fixed issue, since issues are only closed by merges into `main`.
+3. To release, merge that PR with a merge commit (keeping changes from PRs as individual commits).
+
 ### Preview packages
 
-Every PR with the `preview` label publishes its packages to [pkg.pr.new](https://pkg.pr.new), so a change can be tried before it's released, e.g. `npm i https://pkg.pr.new/next-intl@<pr-number>`. The pkg.pr.new bot comments the install commands on the PR. Previews aren't published to npm and include all packages except the SWC plugin, which resolves to its version on npm.
+Every PR with the `preview` label publishes its packages to [pkg.pr.new](https://pkg.pr.new), so a change can be tried before it's released, e.g. `npm i https://pkg.pr.new/next-intl@<pr-number>`. The pkg.pr.new bot comments the install commands on the PR. Previews aren't published to npm.
 
 ### Major releases
 

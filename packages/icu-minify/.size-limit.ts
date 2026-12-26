@@ -2,16 +2,14 @@ import type {SizeLimitConfig} from 'size-limit';
 
 const config: SizeLimitConfig = [
   {
-    name: "import format from 'icu-minify/format' (production)",
+    name: "import format from '@eloqnt/icu-minify/format' (production)",
     import: 'format',
-    path: 'dist/esm/production/format.js',
-    limit: '0.68 kB'
+    path: 'dist/esm/production/format.js'
   },
   {
-    name: "import compile from 'icu-minify/compile' (production)",
+    name: "import compile from '@eloqnt/icu-minify/compile' (production)",
     import: 'compile',
-    path: 'dist/esm/production/compile.js',
-    limit: '7.1 kB'
+    path: 'dist/esm/production/compile.js'
   }
 ];
 

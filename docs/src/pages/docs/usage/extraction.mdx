@@ -94,7 +94,15 @@ export default withNextIntl(config);
 <Details id="manual">
 <summary>我可以手动提取消息吗？</summary>
 
-虽然消息提取设计为无缝集成你的开发工作流——基于运行 `next dev` 和 `next build`，你也可以手动提取消息：
+消息提取的设计目标是无缝融入基于 `next dev` 和 `next build` 的开发工作流，你也可以手动提取消息。
+
+在命令行中，你可以使用 [`eloqnt extract`](https://cli.eloqnt.dev/docs/cli/extract)，它会根据你的 [eloqnt 配置](https://cli.eloqnt.dev/docs/configuration)执行相同的提取操作：
+
+```sh
+npx eloqnt extract
+```
+
+或者，你也可以在脚本中调用提取功能：
 
 ```tsx
 import {unstable_extractMessages} from 'next-intl/extractor';
@@ -130,19 +138,17 @@ t('Hello {name}!', {name: 'Jane'});
 ```
 
 ```tsx
-// 基数复数形式
-t(
-  'You have {count, plural, =0 {no followers yet} =1 {one follower} other {# followers}}.',
-  {count: 3580}
-);
+// Cardinal pluralization
+t('You have {count, plural, =0 {no followers yet} =1 {one follower} other {# followers}}.', {
+  count: 3580
+});
 ```
 
 ```tsx
-// 序数复数形式
-t(
-  "It's your {year, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} birthday!",
-  {year: 22}
-);
+// Ordinal pluralization
+t("It's your {year, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} birthday!", {
+  year: 22
+});
 ```
 
 ```tsx
@@ -468,7 +474,7 @@ const withNextIntl = createNextIntlPlugin({
 
 如果你的共享包会被多个应用使用，那么你可能希望在所有使用方之间复用消息。
 
-为此，你可以在构建过程中使用 [`unstable_extractMessages`](/docs/usage/extraction#manual) 执行一次性提取，以提取共享消息：
+为此，你可以在构建过程中使用 [`eloqnt extract`](https://cli.eloqnt.dev/docs/cli/extract) 或 [`unstable_extractMessages`](/docs/usage/extraction#manual) 执行一次性提取，以提取共享消息：
 
 ```tsx
 import {unstable_extractMessages} from 'next-intl/extractor';

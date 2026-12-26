@@ -4,7 +4,14 @@ import Callout from '@/components/Callout';
 
 为了确保消息的质量和完整性，你可以使用 [`@eloqnt/cli`](https://cli.eloqnt.dev/docs) 对其进行检查。
 
-此工具专为 `next-intl` 打造，使用 AST 级别的分析来发现缺少翻译、ICU 参数不一致等常见问题。
+这款工具专为 `next-intl` 打造，通过分析抽象语法树（AST）发现常见问题，包括：
+
+- 代码中使用了消息目录里不存在的键（[`undefined-key`](https://cli.eloqnt.dev/docs/lint-rules/undefined-key)）
+- 代码中不再使用的消息（[`orphan-message`](https://cli.eloqnt.dev/docs/lint-rules/orphan-message)）
+- 缺少翻译（[`missing-translation`](https://cli.eloqnt.dev/docs/lint-rules/missing-translation)）
+- 译文中的 ICU 参数与源消息不一致（[`inconsistent-args`](https://cli.eloqnt.dev/docs/lint-rules/inconsistent-args)）
+
+请参阅 `@eloqnt/cli` 文档中的[所有规则](https://cli.eloqnt.dev/docs/cli/lint#rules)。
 
 ## 开始使用
 

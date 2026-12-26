@@ -1,0 +1,9 @@
+{
+  "extends": "tools/tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "paths": {
+      "@eloqnt/config": ["../config/src/index.ts"]
+    }
+  }
+}

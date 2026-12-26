@@ -1,0 +1,47 @@
+{
+  "name": "@eloqnt/po-parser",
+  "version": "2.2.1",
+  "description": "Parses and serializes `.po` file content",
+  "keywords": [
+    "gettext",
+    "parse",
+    "po",
+    "serialize"
+  ],
+  "homepage": "https://github.com/amannn/next-intl/tree/main/packages/po-parser",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amannn/next-intl.git",
+    "directory": "packages/po-parser"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "prepublishOnly": "turbo build"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tools": "workspace:^",
+    "vite-plus": "catalog:"
+  }
+}

@@ -3,6 +3,144 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 4.17.5
+
+### Patch Changes
+
+- Only apply a localized pathname in the middleware if every param consists of regular segments in the target pathname (i.e. no empty, `.` or `..` segments). ([#2624](https://github.com/amannn/next-intl/pull/2624), [`a46081e`](https://github.com/amannn/next-intl/commit/a46081efeca6740ca44dd9f93d8548eca2108d13), [@amannn](https://github.com/amannn))
+
+- If a param in a localized pathname has the value of a more specific route, redirect to the localized pathname of that route in the middleware. ([#2624](https://github.com/amannn/next-intl/pull/2624), [`a46081e`](https://github.com/amannn/next-intl/commit/a46081efeca6740ca44dd9f93d8548eca2108d13), [@amannn](https://github.com/amannn))
+
+- Accept a `pathname` that is a union of more than 25 pathnames in navigation APIs like `Link` and `useRouter`, as long as all of them have the same params. ([#2624](https://github.com/amannn/next-intl/pull/2624), [`a46081e`](https://github.com/amannn/next-intl/commit/a46081efeca6740ca44dd9f93d8548eca2108d13), [@amannn](https://github.com/amannn))
+
+- Find the default `(src/)i18n/request` with Turbopack also when Next.js runs from another directory than the app (e.g. `next build apps/web` from a monorepo root). If no request config is found, the error now lists the supported paths in all cases. ([#2624](https://github.com/amannn/next-intl/pull/2624), [`a46081e`](https://github.com/amannn/next-intl/commit/a46081efeca6740ca44dd9f93d8548eca2108d13), [@amannn](https://github.com/amannn))
+
+- Fix alternate links containing placeholders like `[slug]` instead of the actual values when a localized pathname with non-ASCII characters and params is requested (e.g. `/ja/ユーザー/1`) ([#2624](https://github.com/amannn/next-intl/pull/2624), [`a46081e`](https://github.com/amannn/next-intl/commit/a46081efeca6740ca44dd9f93d8548eca2108d13), [@amannn](https://github.com/amannn))
+
+## 4.17.4
+
+### Patch Changes
+
+- Keep warning about the invalid locale `und` on Node.js 26 (see [V8 fix](https://issues.chromium.org/issues/334251989)) ([#2617](https://github.com/amannn/next-intl/pull/2617), [`9618c7b`](https://github.com/amannn/next-intl/commit/9618c7b2845745a295ceffba4e4d2d03e48f0cdf), [@amannn](https://github.com/amannn))
+
+## 4.17.3
+
+### Patch Changes
+
+- Decode only the characters that browsers percent-encode when matching pathnames in the middleware (, [`40eb8cb`](https://github.com/amannn/next-intl/commit/40eb8cb3c9a72da8230c1144e4a2320174aa8be5), [@amannn](https://github.com/amannn))
+
+## 4.17.2
+
+### Patch Changes
+
+- Fix the fallback of `format.list` for iterables other than arrays: if formatting fails, e.g. for a `Set`, the items are now joined with commas like for arrays instead of being returned as `[object Set]`. ([#2594](https://github.com/amannn/next-intl/pull/2594), [`0ca385a`](https://github.com/amannn/next-intl/commit/0ca385afb73f01a4cefb63832492a5340137be51), [@amannn](https://github.com/amannn))
+- Updated dependencies [[`0ca385a`](https://github.com/amannn/next-intl/commit/0ca385afb73f01a4cefb63832492a5340137be51)]:
+  - use-intl@4.16.2
+
+## 4.17.1
+
+### Patch Changes
+
+- Depend on `@eloqnt/icu-minify` (formerly `icu-minify`) for precompiled messages. If you [precompile messages manually](https://next-intl.dev/docs/usage/plugin#precompile-runtime-messages), import `compile` from `@eloqnt/icu-minify/compile` instead and add `@eloqnt/icu-minify` to your dependencies, since `next-intl` no longer installs `icu-minify`. ([#2587](https://github.com/amannn/next-intl/pull/2587), [`a8c9688`](https://github.com/amannn/next-intl/commit/a8c96889f9c8e1efb19d5a0acdc58fedab9f0462), [@amannn](https://github.com/amannn))
+
+- Load the SWC plugin from `@eloqnt/swc-plugin-extractor` (formerly `next-intl-swc-plugin-extractor`). ([#2587](https://github.com/amannn/next-intl/pull/2587), [`a8c9688`](https://github.com/amannn/next-intl/commit/a8c96889f9c8e1efb19d5a0acdc58fedab9f0462), [@amannn](https://github.com/amannn))
+- Updated dependencies [[`a8c9688`](https://github.com/amannn/next-intl/commit/a8c96889f9c8e1efb19d5a0acdc58fedab9f0462), [`a8c9688`](https://github.com/amannn/next-intl/commit/a8c96889f9c8e1efb19d5a0acdc58fedab9f0462), [`a8c9688`](https://github.com/amannn/next-intl/commit/a8c96889f9c8e1efb19d5a0acdc58fedab9f0462), [`a8c9688`](https://github.com/amannn/next-intl/commit/a8c96889f9c8e1efb19d5a0acdc58fedab9f0462)]:
+  - @eloqnt/icu-minify@4.16.1
+  - @eloqnt/swc-plugin-extractor@4.15.3
+  - use-intl@4.16.1
+  - @eloqnt/extractor@0.1.2
+
+## 4.17.0
+
+### Minor Changes
+
+- Build the package with `vp pack` (Rolldown and Oxc) instead of Rollup and Babel, to modernize the tooling. The published code is equivalent: same entry points, exports, `'use client'` boundaries and types, so no changes are needed. Type declarations now live next to the production build in `dist/esm/production` instead of `dist/types`, which only matters if you imported from `next-intl/dist/types` directly. ([#2584](https://github.com/amannn/next-intl/pull/2584), [`96e812a`](https://github.com/amannn/next-intl/commit/96e812a8ebf20f2a6567e94b4ae86bc300c47273), [@amannn](https://github.com/amannn))
+
+### Patch Changes
+
+- Updated dependencies [[`96e812a`](https://github.com/amannn/next-intl/commit/96e812a8ebf20f2a6567e94b4ae86bc300c47273), [`96e812a`](https://github.com/amannn/next-intl/commit/96e812a8ebf20f2a6567e94b4ae86bc300c47273)]:
+  - icu-minify@4.16.0
+  - use-intl@4.16.0
+
+## 4.16.4
+
+### Patch Changes
+
+- Leave the request's search params out of the alternate links when `domains` are configured, as they already are without `domains`. ([#2568](https://github.com/amannn/next-intl/pull/2568), [`1e1e419`](https://github.com/amannn/next-intl/commit/1e1e4190fc97ab47d0834214470761a5f7819ea6), [@burrows99](https://github.com/burrows99))
+
+- Speed up `t()` calls: plain messages resolve about 3x faster, and messages with arguments reuse their cached formatter without serializing all formats on every call. ([#2553](https://github.com/amannn/next-intl/pull/2553), [`8569c31`](https://github.com/amannn/next-intl/commit/8569c31b615bfa43bac602a79ab4c2ebd858b52c), [@amannn](https://github.com/amannn))
+
+- Return an empty string for a precompiled message that formats to nothing (e.g. `{count, plural, =0 {} other {# new}}` with `count: 0`), instead of an empty array that rendered the message key. ([#2563](https://github.com/amannn/next-intl/pull/2563), [`d5f2b61`](https://github.com/amannn/next-intl/commit/d5f2b61b2eb2c8fe47f59516a5ead9eb204334ea), [@amannn](https://github.com/amannn))
+
+- Match the static text of localized pathnames literally (e.g. the `.` in `/rss.xml`). ([#2565](https://github.com/amannn/next-intl/pull/2565), [`9dcf0fc`](https://github.com/amannn/next-intl/commit/9dcf0fc40227e7f6278e1c76c34180177aae60b4), [@amannn](https://github.com/amannn))
+
+- Handle ICU escape quotes from the sequence `'>'` correctly. ([#2564](https://github.com/amannn/next-intl/pull/2564), [`8dc9dc1`](https://github.com/amannn/next-intl/commit/8dc9dc1e3830650a73d1c1c2902a4c7240108fc2), [@amannn](https://github.com/amannn))
+- Updated dependencies [[`8569c31`](https://github.com/amannn/next-intl/commit/8569c31b615bfa43bac602a79ab4c2ebd858b52c), [`4b0337f`](https://github.com/amannn/next-intl/commit/4b0337ffe974815cf3d8e57a06ad44bed96b48d5), [`d5f2b61`](https://github.com/amannn/next-intl/commit/d5f2b61b2eb2c8fe47f59516a5ead9eb204334ea), [`1b980b7`](https://github.com/amannn/next-intl/commit/1b980b73015192fdc286a3ad653660d941eef1b9), [`56f7502`](https://github.com/amannn/next-intl/commit/56f75029dee69eb9ed4ce69b2984f70a8ff3ad41), [`8dc9dc1`](https://github.com/amannn/next-intl/commit/8dc9dc1e3830650a73d1c1c2902a4c7240108fc2)]:
+  - use-intl@4.15.2
+  - @eloqnt/format-po@0.1.3
+  - icu-minify@4.15.4
+  - next-intl-swc-plugin-extractor@4.15.2
+  - @eloqnt/extractor@0.1.1
+
+## 4.16.3
+
+### Patch Changes
+
+- Update `@formatjs/intl-localematcher` to v0.10. (, [`caffd44`](https://github.com/amannn/next-intl/commit/caffd44d58aacaf8a6d1e763c0319b909d2796d2), [@amannn](https://github.com/amannn))
+
+- Fill localized pathname templates in a single pass in the middleware when redirecting between localized pathnames. (, [`c48184c`](https://github.com/amannn/next-intl/commit/c48184c967c6f05aab3df5683829ae7c7813a62c), [@amannn](https://github.com/amannn))
+
+- Keep pathnames compiled from `params` on the current origin in `getPathname`, `Link` and `redirect`. (, [`e07341e`](https://github.com/amannn/next-intl/commit/e07341e3d0df0d3554f48dd9381b72ffc81dbba8), [@amannn](https://github.com/amannn))
+
+- Match localized pathnames with several params in one segment (e.g. `/p/[year]-[month]-[day]`) in linear time, matching the text between them literally. (, [`34383db`](https://github.com/amannn/next-intl/commit/34383dbdc907763c9b5397cedd9487e5c61c8457), [@amannn](https://github.com/amannn))
+- Updated dependencies [[`a0be20e`](https://github.com/amannn/next-intl/commit/a0be20ef12d1596ba01306ffdae2711f54a0e858)]:
+  - @eloqnt/format-json@0.1.2
+
+## 4.16.2
+
+### Patch Changes
+
+- Speed up matching requests against `pathnames` in the middleware and in `usePathname` by sorting the templates and compiling their regexes only once, instead of on every call. ([#2548](https://github.com/amannn/next-intl/pull/2548), [`e12b1e4`](https://github.com/amannn/next-intl/commit/e12b1e40eec4ef1150d3ffd670d2ec39fba2ea5f), [@amannn](https://github.com/amannn))
+
+## 4.16.1
+
+### Patch Changes
+
+- Resolve the HTML attributes of `Link` from your project's React types instead of shipping a copy from the build of `next-intl`. This removes a stray `tw` prop that leaked into the declarations of 4.16.0 and fixes type errors when your `@types/react` version differs from the one `next-intl` was built with. ([#2540](https://github.com/amannn/next-intl/pull/2540), [`8a10889`](https://github.com/amannn/next-intl/commit/8a10889a6a702dee514fa477eadb356dca966041), [@amannn](https://github.com/amannn))
+
+- Leave `localeCookie` flags that are set to `false` (e.g. `secure: false`, `partitioned: false`) out of the cookie that `Link` and `useRouter` write when switching the locale, instead of writing them as if they were `true`. ([#2538](https://github.com/amannn/next-intl/pull/2538), [`7a3265f`](https://github.com/amannn/next-intl/commit/7a3265f38ff8df2b5c5aade4cdc0de27b5001557), [@burrows99](https://github.com/burrows99))
+
+## 4.16.0
+
+### Minor Changes
+
+- Allow passing a query string in `query` to `useRouter` methods, `redirect` and `getPathname`. ([#2537](https://github.com/amannn/next-intl/pull/2537), [`ad1f75a`](https://github.com/amannn/next-intl/commit/ad1f75a9a6f748430221b1101a24f0ed677c20ab), [@amannn](https://github.com/amannn))
+
+### Patch Changes
+
+- Fall back to `other` in a `select` of a precompiled message when the value matches an inherited object key like `constructor` or `toString`, instead of throwing an error. ([#2531](https://github.com/amannn/next-intl/pull/2531), [`38bb1ba`](https://github.com/amannn/next-intl/commit/38bb1ba8e21a2be4c37badc0e8abfd496dfb54a2), [@amannn](https://github.com/amannn))
+- Updated dependencies [[`38bb1ba`](https://github.com/amannn/next-intl/commit/38bb1ba8e21a2be4c37badc0e8abfd496dfb54a2)]:
+  - icu-minify@4.15.3
+
+## 4.15.3
+
+### Patch Changes
+
+- Update `@parcel/watcher` to 2.6.0. This also updates its `picomatch` dependency, which resolves audit warnings for CVE-2026-33671 and CVE-2026-33672. next-intl isn't affected by these, since it only passes fixed ignore patterns to the watcher. ([#2495](https://github.com/amannn/next-intl/pull/2495), [`e123522`](https://github.com/amannn/next-intl/commit/e12352252da8598bd28117229fba4632fe90a50d), [@Mohsan1995](https://github.com/Mohsan1995))
+
+## 4.15.2
+
+### Patch Changes
+
+- Extract messages from `.mts`, `.cts`, `.mjs` and `.cjs` files, and parse `.ts` files without JSX so type assertions like `<string>value` and generic arrow functions no longer fail. ([#2487](https://github.com/amannn/next-intl/pull/2487), [`3be6ee1`](https://github.com/amannn/next-intl/commit/3be6ee1a543980e1f5f4bfcc2bc548551b8614cf), [@amannn](https://github.com/amannn))
+
+- Fail `next build` and `unstable_extractMessages` with the file name when a source file can't be parsed, instead of writing messages files without that file's messages. During `next dev`, messages files stay unchanged until the file parses again. ([#2487](https://github.com/amannn/next-intl/pull/2487), [`3be6ee1`](https://github.com/amannn/next-intl/commit/3be6ee1a543980e1f5f4bfcc2bc548551b8614cf), [@amannn](https://github.com/amannn))
+
+- Move the message extraction internals into the new `@eloqnt/messages` and `@eloqnt/extractor` packages, so next-intl and the eloqnt CLI share one implementation. No change in behavior. ([#2489](https://github.com/amannn/next-intl/pull/2489), [`cb1b77e`](https://github.com/amannn/next-intl/commit/cb1b77e218606450fcd219f0ad2a7cad994f1d73), [@amannn](https://github.com/amannn))
+- Updated dependencies [[`3be6ee1`](https://github.com/amannn/next-intl/commit/3be6ee1a543980e1f5f4bfcc2bc548551b8614cf), [`3be6ee1`](https://github.com/amannn/next-intl/commit/3be6ee1a543980e1f5f4bfcc2bc548551b8614cf), [`cb1b77e`](https://github.com/amannn/next-intl/commit/cb1b77e218606450fcd219f0ad2a7cad994f1d73)]:
+  - @eloqnt/extractor@0.1.0
+  - @eloqnt/messages@0.1.0
+
 ## 4.15.1 (2026-11-12)
 
 ### Bug Fixes

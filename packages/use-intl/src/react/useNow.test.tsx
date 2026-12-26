@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
+
 import {render, waitFor} from '@testing-library/react';
 import {parseISO} from 'date-fns';
-import {expect, it} from 'vitest';
-import IntlProvider from './IntlProvider.js';
-import useNow from './useNow.js';
+import {expect, it} from 'vite-plus/test';
+import IntlProvider from './IntlProvider.tsx';
+import useNow from './useNow.ts';
 
 it('returns the current time', () => {
   function Component() {
@@ -14,9 +16,7 @@ it('returns the current time', () => {
       <Component />
     </IntlProvider>
   );
-  expect(container.textContent).toMatch(
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/
-  );
+  expect(container.textContent).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/);
 });
 
 it('returns an updated value from the provider', () => {

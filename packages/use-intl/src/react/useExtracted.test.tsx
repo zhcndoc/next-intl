@@ -1,12 +1,12 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
 import type {ComponentProps, ReactNode} from 'react';
-import {describe, expect, it, vi} from 'vitest';
-import IntlProvider from './IntlProvider.js';
-import useExtracted from './useExtracted.js';
+import {describe, expect, it, vi} from 'vite-plus/test';
+import IntlProvider from './IntlProvider.tsx';
+import useExtracted from './useExtracted.ts';
 
-function MockProvider(
-  props: Partial<ComponentProps<typeof IntlProvider>> & {children: ReactNode}
-) {
+function MockProvider(props: Partial<ComponentProps<typeof IntlProvider>> & {children: ReactNode}) {
   return (
     <IntlProvider locale="en" {...props}>
       {props.children}
@@ -157,7 +157,7 @@ it('throws in production when extraction did not compile useExtracted', () => {
 });
 
 it("doesn't accept raw messages", () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   function Component() {
     const t = useExtracted();
     // @ts-expect-error -- Raw messages are not accepted

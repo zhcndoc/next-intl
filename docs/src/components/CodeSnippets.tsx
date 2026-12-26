@@ -1,6 +1,3 @@
-/* eslint-disable react/no-unescaped-entities */
-/* eslint-disable react/jsx-no-comment-textnodes */
-
 import CodeSnippet from './CodeSnippet';
 
 function icu() {
@@ -313,9 +310,7 @@ function buildOutput() {
       </span>
       <span className="line"> </span>
       <span className="line">
-        <span data-token="comment">
-          ● (SSG) automatically generated as static HTML + JSON
-        </span>
+        <span data-token="comment">● (SSG) automatically generated as static HTML + JSON</span>
       </span>
     </CodeSnippet>
   );

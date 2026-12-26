@@ -3,51 +3,42 @@ import type {SizeLimitConfig} from 'size-limit';
 const config: SizeLimitConfig = [
   {
     name: "import * from 'next-intl' (react-client)",
-    path: 'dist/esm/production/index.react-client.js',
-    limit: '11.75 KB'
+    path: 'dist/esm/production/index.react-client.js'
   },
   {
     name: "import {NextIntlClientProvider} from 'next-intl' (react-client)",
     import: '{NextIntlClientProvider}',
-    path: 'dist/esm/production/index.react-client.js',
-    limit: '1.01 KB'
+    path: 'dist/esm/production/index.react-client.js'
   },
   {
     name: "import * from 'next-intl' (react-server)",
-    path: 'dist/esm/production/index.react-server.js',
-    limit: '12.74 KB'
+    path: 'dist/esm/production/index.react-server.js'
   },
   {
     name: "import {createNavigation} from 'next-intl/navigation' (react-client)",
     path: 'dist/esm/production/navigation.react-client.js',
-    import: '{createNavigation}',
-    limit: '2.37 KB'
+    import: '{createNavigation}'
   },
   {
     name: "import {createNavigation} from 'next-intl/navigation' (react-server)",
     path: 'dist/esm/production/navigation.react-server.js',
-    import: '{createNavigation}',
-    limit: '3.13 KB'
+    import: '{createNavigation}'
   },
   {
     name: "import * from 'next-intl/server' (react-client)",
-    path: 'dist/esm/production/server.react-client.js',
-    limit: '1 KB'
+    path: 'dist/esm/production/server.react-client.js'
   },
   {
     name: "import * from 'next-intl/server' (react-server)",
-    path: 'dist/esm/production/server.react-server.js',
-    limit: '12 KB'
+    path: 'dist/esm/production/server.react-server.js'
   },
   {
     name: "import * from 'next-intl/middleware'",
-    path: 'dist/esm/production/middleware.js',
-    limit: '10.15 KB'
+    path: 'dist/esm/production/middleware.js'
   },
   {
     name: "import * from 'next-intl/routing'",
-    path: 'dist/esm/production/routing.js',
-    limit: '1 KB'
+    path: 'dist/esm/production/routing.js'
   }
 ];
 

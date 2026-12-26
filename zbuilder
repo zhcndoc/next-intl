@@ -1,4 +1,4 @@
-FROM node:24-bookworm AS builder
+FROM node:26-bookworm AS builder
 
 WORKDIR /app
 
@@ -6,7 +6,7 @@ ENV CI=true \
     VERCEL_ENV=production \
     VERCEL_PROJECT_PRODUCTION_URL=next-intl.zhcndoc.com
 
-RUN corepack enable pnpm
+RUN npm install --global pnpm@12.21.0
 
 COPY . .
 
@@ -14,7 +14,7 @@ RUN pnpm install --frozen-lockfile --filter docs...
 
 RUN pnpm --filter docs run build
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 
 WORKDIR /app
 

@@ -1,10 +1,11 @@
+/* oxlint-disable typescript/no-floating-promises -- `t.rich` returns a `ReactNode`, which includes promises */
 import {isValidElement} from 'react';
 import {renderToString} from 'react-dom/server';
-import {describe, expect, it, vi} from 'vitest';
-import type {Messages} from './AppConfig.js';
-import type IntlError from './IntlError.js';
-import IntlErrorCode from './IntlErrorCode.js';
-import createTranslator from './createTranslator.js';
+import {describe, expect, it, vi} from 'vite-plus/test';
+import type {Messages} from './AppConfig.ts';
+import createTranslator from './createTranslator.ts';
+import type IntlError from './IntlError.ts';
+import IntlErrorCode from './IntlErrorCode.ts';
 
 const messages = {
   Home: {
@@ -97,8 +98,7 @@ it('can handle nested blocks in selects', () => {
   const t = createTranslator({
     locale: 'en',
     messages: {
-      label:
-        '{foo, select, one {One: {one}} two {Two: {two}} other {Other: {other}}}'
+      label: '{foo, select, one {One: {one}} two {Two: {two}} other {Other: {other}}}'
     }
   });
   expect(
@@ -158,7 +158,7 @@ describe('type safety', () => {
         messages
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('unknown');
@@ -172,7 +172,7 @@ describe('type safety', () => {
     });
 
     it('disallows invalid namespaces', () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         createTranslator<typeof messages>({
           locale: 'en',
@@ -190,7 +190,7 @@ describe('type safety', () => {
         namespace: 'Home'
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('unknown');
@@ -206,7 +206,7 @@ describe('type safety', () => {
 
   describe('keys, untyped', () => {
     it('allows any namespace', () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         createTranslator({
           locale: 'en',
@@ -217,7 +217,7 @@ describe('type safety', () => {
     });
 
     it('allows any key', () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         const t = createTranslator({
           locale: 'en',
@@ -241,7 +241,7 @@ describe('type safety', () => {
 
       t('msg', {name: 'Jane'});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {unknown: 'Jane'});
@@ -253,7 +253,7 @@ describe('type safety', () => {
     it('restricts non-string values', () => {
       const t = translateMessage('{param}');
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error -- should use {param, number} instead
         t('msg', {param: 1.5});
@@ -280,7 +280,7 @@ describe('type safety', () => {
       const t = translateMessage('Percentage: {value, number, percent}');
       t('msg', {value: 1.5});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {value: 'test'});
@@ -291,7 +291,7 @@ describe('type safety', () => {
       const t = translateMessage('Big integer: {value, number}');
       t('msg', {value: 123456789123456789123456n});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {value: 'test'});
@@ -302,7 +302,7 @@ describe('type safety', () => {
       const t = translateMessage('Date: {date, date, full}');
       t('msg', {date: new Date('2024-07-09T07:06:03.320Z')});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {date: '2024-07-09T07:06:03.320Z'});
@@ -312,7 +312,7 @@ describe('type safety', () => {
     it('restricts numbers in dates', () => {
       const t = translateMessage('Date: {date, date, full}');
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {date: 1.5});
@@ -326,7 +326,7 @@ describe('type safety', () => {
 
       t('msg', {count: 0});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {unknown: 1.5});
@@ -342,7 +342,7 @@ describe('type safety', () => {
 
       t('msg', {year: 1});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {unknown: 1});
@@ -358,7 +358,7 @@ describe('type safety', () => {
 
       t('msg', {gender: 'female'});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {unknown: 'female'});
@@ -382,7 +382,7 @@ describe('type safety', () => {
       t('msg', {foo: 'one', one: 'One', two: 'Two'}); // …but `two` is also allowed
       t('msg', {foo: 'two', two: 'Two'});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {foo: 'unknown' as string, other: 'Other'});
@@ -394,11 +394,9 @@ describe('type safety', () => {
     });
 
     it('restricts numbers in selects', () => {
-      const t = translateMessage(
-        '{count, select, 0 {zero} 1 {one} other {other}}'
-      );
+      const t = translateMessage('{count, select, 0 {zero} 1 {one} other {other}}');
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {count: 1.5});
@@ -408,7 +406,7 @@ describe('type safety', () => {
     it('restricts booleans in selects', () => {
       const t = translateMessage('{bool, select, true {true} false {false}}');
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {bool: true});
@@ -416,13 +414,11 @@ describe('type safety', () => {
     });
 
     it('validates escaped', () => {
-      const t = translateMessage(
-        "Escape curly braces with single quotes (e.g. '{name}')"
-      );
+      const t = translateMessage("Escape curly braces with single quotes (e.g. '{name}')");
 
       t('msg');
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('msg', {name: 'Jane'});
@@ -444,15 +440,18 @@ describe('type safety', () => {
       }
     });
 
+    it('strips ICU escape quotes from `>`', () => {
+      const t = translateMessage("Press '>' to continue");
+      expect(t('msg')).toBe('Press > to continue');
+    });
+
     it('validates simple rich text', () => {
-      const t = translateMessage(
-        'Please refer to <guidelines>the guidelines</guidelines>.'
-      );
+      const t = translateMessage('Please refer to <guidelines>the guidelines</guidelines>.');
 
       t.rich('msg', {guidelines: (chunks) => <p>{chunks}</p>});
       t.markup('msg', {guidelines: (chunks) => `<p>${chunks}</p>`});
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t.rich('msg', {guidelines: 'test'});
@@ -466,9 +465,7 @@ describe('type safety', () => {
     });
 
     it('validates nested rich text', () => {
-      const t = translateMessage(
-        'This is <important><very>very</very> important</important>'
-      );
+      const t = translateMessage('This is <important><very>very</very> important</important>');
 
       t.rich('msg', {
         important: (chunks) => <strong>{chunks}</strong>,
@@ -479,7 +476,7 @@ describe('type safety', () => {
         very: (chunks) => `<i>${chunks}</i>`
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t.rich('msg', {important: (chunks) => <p>{chunks}</p>});
@@ -503,7 +500,7 @@ describe('type safety', () => {
         user: (chunks) => <p>{chunks}</p>
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t.rich('msg', {
@@ -529,14 +526,10 @@ describe('type safety', () => {
             'You have {count, plural, =0 {no followers} =1 {one follower} other {# followers}}.',
           ordinalMessage:
             "It's your {year, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} birthday!",
-          selectMessage:
-            '{gender, select, female {She is} male {He is} other {They are}} online.',
-          escapedParam:
-            "Escape curly braces with single quotes (e.g. '{name'})",
-          simpleRichText:
-            'Please refer to <guidelines>the guidelines</guidelines>.',
-          nestedRichText:
-            'This is <important><very>very</very> important</important>'
+          selectMessage: '{gender, select, female {She is} male {He is} other {They are}} online.',
+          escapedParam: "Escape curly braces with single quotes (e.g. '{name'})",
+          simpleRichText: 'Please refer to <guidelines>the guidelines</guidelines>.',
+          nestedRichText: 'This is <important><very>very</very> important</important>'
         }
       });
 
@@ -549,7 +542,7 @@ describe('type safety', () => {
         t.has('simpleRichText');
         t.has('nestedRichText');
 
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () => {
           // @ts-expect-error
           t.has('simpleParam', {name: 'Jane'});
@@ -577,7 +570,7 @@ describe('type safety', () => {
         t.raw('simpleRichText');
         t.raw('nestedRichText');
 
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        // oxlint-disable-next-line no-unused-expressions
         () => {
           // @ts-expect-error
           t.raw('simpleParam', {name: 'Jane'});
@@ -605,7 +598,7 @@ describe('type safety', () => {
         messages: messages as Messages
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         t('param');
         t.rich('param');
@@ -621,7 +614,7 @@ describe('type safety', () => {
         messages: messages as Messages
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         t('param', {unknown: 'Jane'});
         t.rich('param', {unknown: 'Jane', p: (chunks) => <p>{chunks}</p>});
@@ -635,7 +628,7 @@ describe('type safety', () => {
         messages: messages as Messages
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       () => {
         // @ts-expect-error
         t('param', {p: (chunks) => <p>{chunks}</p>});
@@ -660,9 +653,9 @@ describe('numbers in messages', () => {
       locale: 'en',
       messages: {label: '{count, number, precise}'}
     });
-    expect(
-      t('label', {count: 1.5}, {number: {precise: {minimumFractionDigits: 5}}})
-    ).toBe('1.50000');
+    expect(t('label', {count: 1.5}, {number: {precise: {minimumFractionDigits: 5}}})).toBe(
+      '1.50000'
+    );
   });
 
   it('can merge an inline format with global formats', () => {
@@ -671,9 +664,9 @@ describe('numbers in messages', () => {
       messages: {label: '{count, number, precise} {count, number, integer}'},
       formats: {number: {precise: {minimumFractionDigits: 5}}}
     });
-    expect(
-      t('label', {count: 1.5}, {number: {integer: {minimumFractionDigits: 0}}})
-    ).toBe('1.50000 2');
+    expect(t('label', {count: 1.5}, {number: {integer: {minimumFractionDigits: 0}}})).toBe(
+      '1.50000 2'
+    );
   });
 });
 
@@ -816,9 +809,7 @@ describe('dates in messages', () => {
       messages: {date: `{date, time, full}`},
       timeZone: 'Asia/Kolkata'
     });
-    expect(t('date', {date: new Date('2023-12-31T18:30:00.000Z')})).toBe(
-      '12:00:00 AM GMT+5:30'
-    );
+    expect(t('date', {date: new Date('2023-12-31T18:30:00.000Z')})).toBe('12:00:00 AM GMT+5:30');
   });
 });
 

@@ -1,11 +1,13 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
 import {parseISO} from 'date-fns';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
-import type {Locale} from '../core.js';
-import IntlProvider from './IntlProvider.js';
-import useFormatter from './useFormatter.js';
-import useNow from './useNow.js';
-import useTranslations from './useTranslations.js';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
+import type {Locale} from '../core.ts';
+import IntlProvider from './IntlProvider.tsx';
+import useFormatter from './useFormatter.ts';
+import useNow from './useNow.ts';
+import useTranslations from './useTranslations.ts';
 
 describe('performance', () => {
   beforeEach(() => {
@@ -27,11 +29,7 @@ describe('performance', () => {
 
   function App({locale}: {locale: Locale}) {
     return (
-      <IntlProvider
-        locale={locale}
-        messages={{message: '{date, date}'}}
-        timeZone="Europe/Berlin"
-      >
+      <IntlProvider locale={locale} messages={{message: '{date, date}'}} timeZone="Europe/Berlin">
         <Component />
       </IntlProvider>
     );

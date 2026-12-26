@@ -1,5 +1,4 @@
 import Callout from '@/components/Callout';
-import PartnerContentLink from '@/components/PartnerContentLink';
 import Details from '@/components/Details';
 import {CourseVideoBanner} from '@/components/CourseBanner';
 
@@ -201,12 +200,6 @@ format.dateTimeRange(dateTimeA, dateTimeB, 'short', {year: 'numeric'});
 
 默认支持的格式包括：`full`、`long`、`medium` 和 `short`。
 
-<Callout>
-
-如果您与翻译人员合作，使用支持 ICU 日期时间语法的编辑器会非常有帮助（例如 <PartnerContentLink name="dates-times-messages" href="https://support.crowdin.com/icu-message-syntax/#date-time">Crowdin 编辑器</PartnerContentLink>）。
-
-</Callout>
-
 您也可以使用日期骨架自定义格式：
 
 ```json filename="en.json"
@@ -221,7 +214,7 @@ format.dateTimeRange(dateTimeA, dateTimeB, 'short', {year: 'numeric'});
 **支持的 ICU 格式如下：**
 
 | 符号 | 含义                                 | 模式                                     | 示例                                               |
-| :--: | :---------------------------------- | ---------------------------------------- | ------------------------------------------------- |
+| :----: | :------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
 |  G   | 纪元设计ator（包含日期）              | G<br/>GGGG<br/>GGGGG                     | 7/9/2024 AD<br/>7/9/2024 Anno Domini<br/>7/9/2024 A |
 |  y   | 年                                  | y<br/>yy<br/>yyyy                        | 2024<br/>24<br/>2024                              |
 |  M   | 月份（年内）                         | M<br/>MM<br/>MMM<br/>MMMM<br/>MMMMM     | 7<br/>07<br/>Jul<br/>July<br/>J                   |

@@ -288,14 +288,6 @@ async function getPosts(locale: Locale) {
 
 将消息与应用代码放在一起的优点是方便开发者快速修改，同时您可以利用本地消息的形状进行[类型检查](/docs/workflows/typescript#messages)。
 
-如果团队频繁发布，也可以考虑自动化翻译流程：
-
-<CourseVideoBanner
-  className="mt-2"
-  href="https://learn.next-intl.dev/chapters/10-continuous-localization/01-local-workflow"
-  title="使用 Crowdin 进行 AI 翻译"
-/>
-
 不过，`next-intl` 并不限制如何存储消息，允许您自由定义异步函数来在渲染时获取消息：
 
 <Tabs items={['i18n/request.ts', 'Provider']}>
@@ -367,13 +359,11 @@ import {getMessages} from 'next-intl/server';
 import pick from 'lodash/pick';
 
 async function Component({children}) {
-  // 读取 `i18n/request.ts` 配置的消息
+  // Read messages configured via `i18n/request.ts`
   const messages = await getMessages();
 
   return (
-    <NextIntlClientProvider messages={pick(messages, ['Navigation'])}>
-      ...
-    </NextIntlClientProvider>
+    <NextIntlClientProvider messages={pick(messages, ['Navigation'])}>...</NextIntlClientProvider>
   );
 }
 ```
@@ -690,10 +680,10 @@ import {NextIntlClientProvider, IntlErrorCode} from 'next-intl';
 
 function onError(error) {
   if (error.code === IntlErrorCode.MISSING_MESSAGE) {
-    // 缺少翻译属于预期，只打印错误日志
+    // Missing translations are expected and should only log an error
     console.error(error);
   } else {
-    // 其它错误表示应用有缺陷，应报告
+    // Other errors indicate a bug in the app and should be reported
     reportToErrorTracking(error);
   }
 }
@@ -702,16 +692,13 @@ function getMessageFallback({namespace, key, error}) {
   const path = [namespace, key].filter((part) => part != null).join('.');
 
   if (error.code === IntlErrorCode.MISSING_MESSAGE) {
-    return path + ' 尚未翻译';
+    return path + ' is not yet translated';
   } else {
-    return '尊敬的开发者，请修复此消息：' + path;
+    return 'Dear developer, please fix this message: ' + path;
   }
 }
 
-<NextIntlClientProvider
-  onError={onError}
-  getMessageFallback={getMessageFallback}
->
+<NextIntlClientProvider onError={onError} getMessageFallback={getMessageFallback}>
   ...
 </NextIntlClientProvider>;
 ```

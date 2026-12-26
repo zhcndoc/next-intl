@@ -1,0 +1,44 @@
+{
+  "name": "@eloqnt/format-json",
+  "version": "0.1.2",
+  "description": "JSON messages support for eloqnt",
+  "homepage": "https://cli.eloqnt.dev/docs/configuration",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amannn/next-intl.git",
+    "directory": "packages/format-json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "prepublishOnly": "turbo build"
+  },
+  "dependencies": {
+    "@eloqnt/config": "workspace:^"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tools": "workspace:^",
+    "vite-plus": "catalog:"
+  }
+}

@@ -16,7 +16,7 @@ export default function Pre({
   'data-word-wrap'?: '';
   icon?: FC<ComponentProps<'svg'>>;
 }): ReactElement {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   const {icon, ...rest} = props;
   const preRef = useRef<HTMLPreElement>(null);
 
@@ -48,9 +48,7 @@ export default function Pre({
         {copy === '' && (
           <CopyToClipboard
             className={filename ? 'ml-auto' : ''}
-            getValue={() =>
-              preRef.current?.querySelector('code')?.textContent || ''
-            }
+            getValue={() => preRef.current?.querySelector('code')?.textContent || ''}
           />
         )}
       </div>

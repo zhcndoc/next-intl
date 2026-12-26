@@ -50,8 +50,7 @@ function IntlPolyfills() {
     <Script
       strategy="beforeInteractive"
       src={
-        'https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=' +
-        polyfills.join(',')
+        'https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=' + polyfills.join(',')
       }
     />
   );
@@ -59,8 +58,7 @@ function IntlPolyfills() {
 ```
 
 <Callout type="warning">
-  注意 polyfill 服务并不支持所有语言环境。你可以在 [`polyfill-service`仓库](https://github.com/cdnjs/polyfill-service/tree/main/polyfill-libraries/3.101.0/polyfills/__dist)
-  中找到可用 polyfill 的列表（例如搜索 `Intl.DateTimeFormat.~locale.de-AT`）。
+  请注意，polyfill 服务并不支持所有语言环境。你可以在 [`polyfill-service` 仓库](https://github.com/cdnjs/polyfill-service/tree/main/polyfill-libraries/3.101.0)中找到可用的 polyfill 列表（例如搜索 `Intl.DateTimeFormat.~locale.de-AT`）。
 </Callout>
 
 ## Node.js

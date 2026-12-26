@@ -1,5 +1,4 @@
 import Callout from '@/components/Callout';
-import PartnerContentLink from '@/components/PartnerContentLink';
 import Details from '@/components/Details';
 import {CourseVideoBanner} from '@/components/CourseBanner';
 
@@ -68,12 +67,6 @@ t('About.title');
   href="https://learn.next-intl.dev/chapters/03-translations/05-tooling"
   title="编辑器工具"
 />
-
-<Callout>
-
-翻译人员可以使用本地化管理解决方案如 <PartnerContentLink name="messages-collaborate" href="https://crowdin.com/teams/engineering">Crowdin</PartnerContentLink> 来协作完成消息翻译。
-
-</Callout>
 
 <Details id="messages-nested-structure">
 <summary>如何为消息提供更多结构化？</summary>
@@ -145,10 +138,7 @@ const input = {
   'two.one.one': '2.1.1'
 };
 
-const output = Object.entries(input).reduce(
-  (acc, [key, value]) => set(acc, key, value),
-  {}
-);
+const output = Object.entries(input).reduce((acc, [key, value]) => set(acc, key, value), {});
 ```
 
 **输出结果：**
@@ -392,9 +382,7 @@ export default function RichText({children}: Props) {
 ```js
 function UserPage({username}) {
   const t = useTranslations('UserPage');
-  return (
-    <RichText>{(tags) => t.rich('description', {...tags, username})}</RichText>
-  );
+  return <RichText>{(tags) => t.rich('description', {...tags, username})}</RichText>;
 }
 ```
 

@@ -2,7 +2,6 @@
 title: next-intl 3.0
 ---
 
-import PartnerContentLink from '@/components/PartnerContentLink';
 import StayUpdated from '@/components/StayUpdated.mdx';
 
 # next-intl 3.0
@@ -57,29 +56,30 @@ import StayUpdated from '@/components/StayUpdated.mdx';
 这些变化使现有 API 与新的 [`createLocalizedPathnamesNavigation` API](/docs/routing/navigation) 保持一致，该 API 允许你对路径名称进行本地化：
 
 ```tsx filename="navigation.ts"
-import {
-  createLocalizedPathnamesNavigation,
-  Pathnames
-} from 'next-intl/navigation';
+import {createLocalizedPathnamesNavigation, Pathnames} from 'next-intl/navigation';
 
 export const locales = ['en', 'de'] as const;
 
-// `pathnames` 对象保存了内部路径和外部路径的映射，按语言区分。
+// The `pathnames` object holds pairs of internal
+// and external paths, separated by locale.
 export const pathnames = {
-  // 如果所有语言使用同一路径，则可提供单一外部路径。
+  // If all locales use the same pathname, a
+  // single external path can be provided.
   '/': '/',
   '/blog': '/blog',
 
-  // 如果不同语言使用不同路径，可以
-  // 为每种语言指定外部路径。
+  // If locales use different paths, you can
+  // specify each external path per locale.
   '/about': {
     en: '/about',
     de: '/ueber-uns'
   }
 } satisfies Pathnames<typeof locales>;
 
-export const {Link, redirect, usePathname, useRouter} =
-  createLocalizedPathnamesNavigation({locales, pathnames});
+export const {Link, redirect, usePathname, useRouter} = createLocalizedPathnamesNavigation({
+  locales,
+  pathnames
+});
 ```
 
 使用类似的 API，你可以通过替换工厂函数，将共享路径名升级为本地化路径名。
@@ -183,7 +183,7 @@ npm install next-intl@latest
 
 </figure>
 
-特别感谢 <PartnerContentLink href="https://crowdin.com/">Crowdin</PartnerContentLink>，作为 `next-intl` 的主要赞助商，使我得以定期腾出时间专注于此项目。
+特别感谢 [Crowdin](https://crowdin.com/)，作为 `next-intl` 的主要赞助商，使我得以定期腾出时间专注于此项目。
 
 —Jan
 

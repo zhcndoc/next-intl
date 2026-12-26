@@ -182,7 +182,7 @@ locales: ['en', 'de', 'fr'],
 locales: [],
 ```
 
-在后一种情况下，您可以通过 [`unstable_extractMessages`](/docs/usage/extraction#manual) 手动运行提取。
+在后一种情况下，您可以[手动运行提取](/docs/usage/extraction#manual)，例如使用 [`eloqnt extract`](https://cli.eloqnt.dev/docs/cli/extract)。
 
 #### `messages.sourceLocale` [#messages-source-locale]
 
@@ -293,7 +293,7 @@ const withNextIntl = createNextIntlPlugin({
 
 此外，也可以通过已安装软件包的名称引用 codec（例如 `codec: '@eloqnt/format-po'`）。
 
-另请参阅内置 codec [`@eloqnt/format-po`](https://cli.eloqnt.dev/docs/formats/po) 和 [`@eloqnt/format-json`](https://cli.eloqnt.dev/docs/formats/json)，从中获取灵感，也可查看提供的类型定义和 JSDoc 参考。
+另请参阅内置 codec [`@eloqnt/format-po`](https://cli.eloqnt.dev/docs/formats/po)（[源代码](https://github.com/amannn/next-intl/blob/main/packages/format-po/src/index.ts)）和 [`@eloqnt/format-json`](https://cli.eloqnt.dev/docs/formats/json)（[源代码](https://github.com/amannn/next-intl/blob/main/packages/format-json/src/index.ts)），从中获取灵感，也可查看提供的类型定义和 JSDoc 参考。
 
 <Callout>
 
@@ -332,10 +332,10 @@ const messages = (await import(`../../messages/en.json`)).default;
 <Details id="precompile-runtime-messages">
 <summary>如何手动预编译消息？</summary>
 
-对于未通过 `import` 导入消息（例如运行时动态获取消息）的情况，您可以使用 `icu-minify/compile` 手动预编译它们：
+对于未通过 `import` 导入消息（例如运行时动态获取消息）的情况，您可以使用 `@eloqnt/icu-minify/compile` 手动预编译它们：
 
 ```tsx filename="i18n/request.ts"
-import compile from 'icu-minify/compile';
+import compile from '@eloqnt/icu-minify/compile';
 import {getRequestConfig} from 'next-intl/server';
 
 type Messages = Record<string, unknown>;
@@ -368,6 +368,6 @@ export default getRequestConfig(async () => {
 });
 ```
 
-如果使用此方式，请确保 `icu-minify` 版本与您所使用的 `next-intl` 版本依赖的版本一致，以保证兼容性。
+如果使用此方式，请确保 `@eloqnt/icu-minify` 版本与您所使用的 `next-intl` 版本依赖的版本一致，以保证兼容性。
 
 </Details>

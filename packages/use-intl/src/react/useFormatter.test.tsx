@@ -1,38 +1,28 @@
+// @vitest-environment jsdom
+
 import {render, screen} from '@testing-library/react';
 import {parseISO} from 'date-fns';
 import type {ComponentProps, ReactElement, ReactNode} from 'react';
 import {type SpyImpl, spyOn} from 'tinyspy';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vite-plus/test';
 import {
   type DateTimeFormatOptions,
   type IntlError,
   IntlErrorCode,
   type NumberFormatOptions,
   type RelativeTimeFormatOptions
-} from '../core.js';
-import IntlProvider from './IntlProvider.js';
-import useFormatter from './useFormatter.js';
+} from '../core.ts';
+import IntlProvider from './IntlProvider.tsx';
+import useFormatter from './useFormatter.ts';
 
-function MockProvider(
-  props: Partial<ComponentProps<typeof IntlProvider>> & {children: ReactNode}
-) {
-  return (
-    <IntlProvider
-      locale="en"
-      messages={{}}
-      timeZone="Europe/Berlin"
-      {...props}
-    />
-  );
+function MockProvider(props: Partial<ComponentProps<typeof IntlProvider>> & {children: ReactNode}) {
+  return <IntlProvider locale="en" messages={{}} timeZone="Europe/Berlin" {...props} />;
 }
 
 describe('dateTime', () => {
   const mockDate = parseISO('2020-11-20T10:36:01.516Z');
 
-  function renderDateTime(
-    value: Date | number,
-    options?: DateTimeFormatOptions
-  ) {
+  function renderDateTime(value: Date | number, options?: DateTimeFormatOptions) {
     function Component() {
       const format = useFormatter();
       return <>{format.dateTime(value, options)}</>;
@@ -96,7 +86,7 @@ describe('dateTime', () => {
   });
 
   it('accepts type-safe custom options', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     () =>
       renderDateTime(mockDate, {
         dateStyle: 'full',
@@ -212,9 +202,7 @@ describe('dateTime', () => {
       );
 
       const error: IntlError = onError.mock.calls[0][0];
-      expect(error.message).toBe(
-        'MISSING_FORMAT: Format `onlyYear` is not available.'
-      );
+      expect(error.message).toBe('MISSING_FORMAT: Format `onlyYear` is not available.');
       expect(error.code).toBe(IntlErrorCode.MISSING_FORMAT);
       expect(container.textContent).toMatch(/Nov 20 2020/);
     });
@@ -239,9 +227,7 @@ describe('dateTime', () => {
       );
 
       const error: IntlError = onError.mock.calls[0][0];
-      expect(error.message).toBe(
-        'MISSING_FORMAT: Format `medium` is not available.'
-      );
+      expect(error.message).toBe('MISSING_FORMAT: Format `medium` is not available.');
       expect(error.code).toBe(IntlErrorCode.MISSING_FORMAT);
       expect(container.textContent).toMatch(/Nov 20 2020/);
     });
@@ -337,7 +323,7 @@ describe('number', () => {
   });
 
   it('accepts type-safe custom options', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     () =>
       renderNumber(2, {
         currency: 'USD',
@@ -374,9 +360,7 @@ describe('number', () => {
         </MockProvider>
       );
 
-      expect(container.innerHTML).toMatchInlineSnapshot(
-        `"10,000;10,001;€10,000.00;€10,001.00"`
-      );
+      expect(container.innerHTML).toMatchInlineSnapshot(`"10,000;10,001;€10,000.00;€10,001.00"`);
       expect(Intl.NumberFormat).toHaveBeenCalledTimes(2);
     });
   });
@@ -399,9 +383,7 @@ describe('number', () => {
       );
 
       const error: IntlError = onError.mock.calls[0][0];
-      expect(error.message).toBe(
-        'MISSING_FORMAT: Format `missing` is not available.'
-      );
+      expect(error.message).toBe('MISSING_FORMAT: Format `missing` is not available.');
       expect(error.code).toBe(IntlErrorCode.MISSING_FORMAT);
       expect(container.textContent).toBe('10000');
     });
@@ -421,9 +403,7 @@ describe('number', () => {
       );
 
       const error: IntlError = onError.mock.calls[0][0];
-      expect(error.message).toBe(
-        'FORMATTING_ERROR: Invalid currency code : unknown'
-      );
+      expect(error.message).toBe('FORMATTING_ERROR: Invalid currency code : unknown');
       expect(error.code).toBe(IntlErrorCode.FORMATTING_ERROR);
       expect(container.textContent).toBe('10000');
     });
@@ -452,74 +432,47 @@ describe('relativeTime', () => {
   }
 
   it('can format now', () => {
-    renderRelativeTime(
-      parseISO('2020-11-20T10:36:00.000Z'),
-      parseISO('2020-11-20T10:36:00.100Z')
-    );
+    renderRelativeTime(parseISO('2020-11-20T10:36:00.000Z'), parseISO('2020-11-20T10:36:00.100Z'));
     screen.getByText('now');
   });
 
   it('can format seconds', () => {
-    renderRelativeTime(
-      parseISO('2020-11-20T10:35:31.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-11-20T10:35:31.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('29 seconds ago');
   });
 
   it('can format minutes', () => {
-    renderRelativeTime(
-      parseISO('2020-11-20T10:12:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-11-20T10:12:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('24 minutes ago');
   });
 
   it('uses the lowest unit possible', () => {
-    renderRelativeTime(
-      parseISO('2020-11-20T09:37:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-11-20T09:37:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('59 minutes ago');
   });
 
   it('can format hours', () => {
-    renderRelativeTime(
-      parseISO('2020-11-20T08:30:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-11-20T08:30:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('2 hours ago');
   });
 
   it('can format days', () => {
-    renderRelativeTime(
-      parseISO('2020-11-17T10:36:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-11-17T10:36:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('3 days ago');
   });
 
   it('can format weeks', () => {
-    renderRelativeTime(
-      parseISO('2020-11-02T10:36:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-11-02T10:36:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('3 weeks ago');
   });
 
   it('can format months', () => {
-    renderRelativeTime(
-      parseISO('2020-03-02T10:36:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('2020-03-02T10:36:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('9 months ago');
   });
 
   it('can format years', () => {
-    renderRelativeTime(
-      parseISO('1984-11-20T10:36:00.000Z'),
-      parseISO('2020-11-20T10:36:00.000Z')
-    );
+    renderRelativeTime(parseISO('1984-11-20T10:36:00.000Z'), parseISO('2020-11-20T10:36:00.000Z'));
     screen.getByText('36 years ago');
   });
 
@@ -540,7 +493,7 @@ describe('relativeTime', () => {
   });
 
   it('accepts type-safe custom options', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     () =>
       renderRelativeTime(parseISO('2020-11-20T10:36:00.000Z'), {
         unit: 'day',
@@ -572,10 +525,7 @@ describe('relativeTime', () => {
       }
 
       render(
-        <MockProvider
-          now={parseISO('2020-11-01T10:36:00.000Z')}
-          timeZone="Europe/Berlin"
-        >
+        <MockProvider now={parseISO('2020-11-01T10:36:00.000Z')} timeZone="Europe/Berlin">
           <Component />
         </MockProvider>
       );
@@ -632,10 +582,7 @@ describe('relativeTime', () => {
 });
 
 describe('list', () => {
-  function renderList(
-    value: Iterable<string>,
-    options?: Intl.ListFormatOptions
-  ) {
+  function renderList(value: Iterable<string>, options?: Intl.ListFormatOptions) {
     function Component() {
       const format = useFormatter();
       return <>{format.list(value, options)}</>;
@@ -713,6 +660,30 @@ describe('list', () => {
     screen.getByText('apple, banana, and orange');
   });
 
+  it('returns the items of a set when formatting fails', () => {
+    const onError = vi.fn();
+
+    function Component() {
+      const format = useFormatter();
+      return (
+        <>
+          {format.list(new Set(['apple', 'banana']), {
+            type: 'invalid' as Intl.ListFormatType
+          })}
+        </>
+      );
+    }
+
+    const {container} = render(
+      <MockProvider onError={onError}>
+        <Component />
+      </MockProvider>
+    );
+
+    expect(onError.mock.calls[0][0].code).toBe(IntlErrorCode.FORMATTING_ERROR);
+    expect(container.textContent).toBe('apple,banana');
+  });
+
   it('accepts options', () => {
     renderList(['apple', 'banana', 'orange'], {type: 'disjunction'});
     screen.getByText('apple, banana, or orange');
@@ -734,7 +705,7 @@ describe('list', () => {
   });
 
   it('accepts type-safe custom options', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     () =>
       renderList([], {
         type: 'conjunction',

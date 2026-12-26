@@ -1,0 +1,45 @@
+{
+  "name": "@eloqnt/extractor",
+  "version": "0.1.2",
+  "description": "Extracts messages from source code for eloqnt and next-intl (internal)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amannn/next-intl.git",
+    "directory": "packages/extractor"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    "./_internal": {
+      "types": "./dist/_internal.d.mts",
+      "import": "./dist/_internal.mjs",
+      "default": "./dist/_internal.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "prepublishOnly": "turbo build"
+  },
+  "dependencies": {
+    "@eloqnt/messages": "workspace:~",
+    "@eloqnt/swc-plugin-extractor": "workspace:*",
+    "@swc/core": "catalog:"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "catalog:",
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "tools": "workspace:^",
+    "vite-plus": "catalog:"
+  }
+}
